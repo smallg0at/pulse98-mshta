@@ -1,0 +1,8 @@
+# Local test artifacts / OS junk
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store
+/screenshots-local/
+/dist/

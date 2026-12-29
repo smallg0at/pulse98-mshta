@@ -1,0 +1,2894 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<!--
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+-->
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Pulse 98 - MSHTA 历史与实验</title>
+<HTA:APPLICATION
+  ID="oPulse"
+  APPLICATIONNAME="Pulse98"
+  BORDER="thin"
+  BORDERSTYLE="normal"
+  CAPTION="yes"
+  CENTER="yes"
+  CONTEXTMENU="no"
+  INNERBORDER="no"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  NAVIGABLE="no"
+  SCROLL="no"
+  SELECTION="no"
+  SHOWINTASKBAR="yes"
+  SINGLEINSTANCE="no"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal"
+/>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #008080;
+    color: #000000;
+    font-family: Tahoma, "SimSun", "宋体", sans-serif;
+    font-size: 12px;
+  }
+  * { box-sizing: border-box; }
+  button { font-family: Tahoma, "SimSun", "宋体", sans-serif; color: #000; }
+  button:focus { outline: none; }
+  button:focus span, button:focus { }
+  .btn:focus, .tab:focus, .wb:focus, .tool-btn:focus, .start-btn:focus, .task-btn:focus, .menu-btn:focus {
+    outline: 1px dotted #000;
+    outline-offset: -4px;
+  }
+
+  /* ── HiDPI scaled desktop viewport ───────────────────────── */
+  .screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 700px;
+    overflow: hidden;
+    background: #008080;
+    -ms-transform-origin: 0 0;
+    transform-origin: 0 0;
+  }
+  .desktop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    background-color: #008080;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 4px 4px;
+  }
+
+  /* ── Desktop icons ───────────────────────────────────────── */
+  .desk-icons {
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    width: 82px;
+    z-index: 2;
+  }
+  .desk-icon {
+    display: block;
+    width: 82px;
+    margin: 0 0 12px 0;
+    padding: 3px 2px 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 15px;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .desk-icon svg { display: block; margin: 0 auto 4px; }
+  .desk-icon span.di-label { display: inline-block; padding: 1px 3px; background: #008080; }
+  .desk-icon:hover span.di-label, .desk-icon:focus span.di-label { background: #000080; }
+  .desk-icon:hover, .desk-icon:focus { border-color: #ffffff; }
+  .desk-icon:active span.di-label { background: #000080; outline: 1px dotted #ffffff; }
+
+  /* ── Classic application window ──────────────────────────── */
+  .win {
+    position: absolute;
+    left: 8px;
+    top: 5px;
+    width: 1050px;
+    height: 690px;
+    z-index: 10;
+    padding: 3px;
+    overflow: hidden;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #dfdfdf #000000 #000000 #dfdfdf;
+    box-shadow: inset 1px 1px #ffffff, inset -1px -1px #808080;
+  }
+  .win.minimized { display: none; }
+
+  .titlebar {
+    height: 22px;
+    line-height: 22px;
+    padding: 0 3px 0 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #ffffff;
+    background: #000080;
+    background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+    font-weight: bold;
+    font-size: 12px;
+  }
+  .titlebar .winflag { float: left; margin: 4px 6px 0 0; }
+  .win-title { float: left; }
+  .win-btns { float: right; margin-top: 2px; white-space: nowrap; }
+  .wb {
+    display: inline-block;
+    width: 17px;
+    height: 15px;
+    margin-left: 1px;
+    padding: 0;
+    vertical-align: top;
+    overflow: hidden;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+    color: #000000;
+    font: bold 11px/12px Tahoma, SimSun, sans-serif;
+    text-align: center;
+    cursor: pointer;
+  }
+  .wb:active {
+    border-color: #000000 #ffffff #ffffff #000000;
+    box-shadow: inset 1px 1px #808080;
+    padding: 1px 0 0 1px;
+  }
+  .wb.min-btn { font-size: 12px; line-height: 8px; padding-top: 2px; }
+  .wb.max-btn { font-size: 12px; line-height: 10px; }
+
+  /* mini four-colour flag */
+  .winflag {
+    position: relative;
+    display: inline-block;
+    width: 15px;
+    height: 13px;
+    -ms-transform: skewY(-5deg) rotate(-2deg);
+    transform: skewY(-5deg) rotate(-2deg);
+  }
+  .winflag i { position: absolute; display: block; width: 6px; height: 5px; font-style: normal; }
+  .winflag .wf-r { left: 0; top: 0; background: #ff3b30; }
+  .winflag .wf-g { right: 0; top: 0; background: #7ed321; }
+  .winflag .wf-b { left: 0; bottom: 0; background: #2f9bf0; }
+  .winflag .wf-y { right: 0; bottom: 0; background: #ffcc00; }
+  .winflag.big { width: 46px; height: 40px; }
+  .winflag.big i { width: 20px; height: 17px; }
+
+  /* ── Menu bar ────────────────────────────────────────────── */
+  .menubar {
+    position: relative;
+    height: 23px;
+    padding: 1px 2px 0;
+    overflow: visible;
+    z-index: 80;
+  }
+  .menu-root { position: relative; float: left; }
+  .menu-btn {
+    display: block;
+    height: 20px;
+    line-height: 20px;
+    padding: 0 7px;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .menu-btn u { text-decoration: underline; }
+  .menu-btn:hover { background: #000080; color: #ffffff; }
+  .menu-root.open .menu-btn { background: #000080; color: #ffffff; }
+  .dropdown {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 21px;
+    min-width: 182px;
+    padding: 2px;
+    z-index: 90;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080, 2px 2px 0 rgba(0, 0, 0, 0.25);
+  }
+  .menu-root.open .dropdown { display: block; }
+  .mi {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 22px;
+    line-height: 22px;
+    padding: 0 20px 0 24px;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    color: #000000;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .mi:hover { background: #000080; color: #ffffff; }
+  .mi .sc { position: absolute; right: 9px; top: 0; font-size: 11px; color: inherit; }
+  .mi-sep { height: 2px; margin: 3px 2px; border-top: 1px solid #808080; border-bottom: 1px solid #ffffff; }
+
+  /* ── Toolbar ─────────────────────────────────────────────── */
+  .toolbar {
+    position: relative;
+    height: 42px;
+    margin-top: 1px;
+    padding: 2px 4px 0;
+    overflow: hidden;
+    border-top: 1px solid #ffffff;
+    border-bottom: 1px solid #808080;
+    box-shadow: inset 0 1px #dfdfdf, inset 0 -1px #dfdfdf;
+    background: #c0c0c0;
+  }
+  .tool-btn {
+    float: left;
+    width: 55px;
+    height: 35px;
+    margin-right: 1px;
+    padding: 1px 0 0;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 11px;
+    line-height: 14px;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .tool-btn svg { display: block; margin: 0 auto 1px; }
+  .tool-btn:hover {
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf;
+  }
+  .tool-btn:active {
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow: inset 1px 1px #808080;
+    padding-top: 2px;
+    padding-left: 1px;
+  }
+  .tool-sep {
+    float: left;
+    width: 2px;
+    height: 31px;
+    margin: 3px 5px 0 4px;
+    border-left: 1px solid #808080;
+    border-right: 1px solid #ffffff;
+  }
+  .addr-wrap {
+    position: absolute;
+    left: 252px;
+    right: 5px;
+    top: 8px;
+    height: 24px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .addr-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 11px;
+    color: #000000;
+  }
+  .addr-box {
+    display: block;
+    margin-left: 34px;
+    height: 23px;
+    line-height: 21px;
+    padding: 0 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: #ffffff;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #404040;
+    font-size: 11px;
+    color: #000000;
+  }
+
+  /* ── Tabs and page frame ─────────────────────────────────── */
+  .tabbar {
+    position: absolute;
+    left: 11px;
+    top: 94px;
+    height: 28px;
+    z-index: 30;
+    white-space: nowrap;
+  }
+  .tab {
+    position: relative;
+    float: left;
+    height: 26px;
+    line-height: 23px;
+    margin: 2px 2px 0 0;
+    padding: 0 14px;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px 0 #808080;
+    font-size: 12px;
+    font-weight: bold;
+    color: #000000;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tab:hover { color: #000080; }
+  .tab.active {
+    height: 29px;
+    line-height: 26px;
+    margin-top: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-bottom-color: #c0c0c0;
+    box-shadow: inset 1px 1px #ffffff;
+    z-index: 40;
+  }
+
+  .page-frame {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 119px;
+    bottom: 33px;
+    z-index: 10;
+    overflow: hidden;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #404040 #ffffff #ffffff #404040;
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #dfdfdf;
+  }
+  .page {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: auto;
+    background: #c0c0c0;
+    scrollbar-face-color: #c0c0c0;
+    scrollbar-highlight-color: #ffffff;
+    scrollbar-shadow-color: #808080;
+    scrollbar-track-color: #dfdfdf;
+    scrollbar-3dlight-color: #ffffff;
+    scrollbar-arrow-color: #000000;
+    scrollbar-darkshadow-color: #808080;
+  }
+  .page.active { display: block; }
+
+  /* ── Classic controls and panels ─────────────────────────── */
+  .btn {
+    display: inline-block;
+    height: 25px;
+    line-height: 21px;
+    min-width: 75px;
+    margin: 0 6px 0 0;
+    padding: 0 12px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+    font-size: 12px;
+    color: #000000;
+    white-space: nowrap;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .btn:hover { background: #d0d0d0; }
+  .btn:active {
+    border-color: #000000 #ffffff #ffffff #000000;
+    box-shadow: inset 1px 1px #808080;
+    padding: 1px 11px 0 13px;
+    background: #b0b0b0;
+  }
+  .btn.small { height: 23px; line-height: 19px; min-width: 64px; padding: 0 10px; font-size: 11px; margin-right: 0; }
+  .btn.small:active { padding: 1px 9px 0 11px; }
+  .btn.default { border-color: #000000; box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080, inset 0 0 0 1px #ffffff; }
+
+  .group-box {
+    position: absolute;
+    background: #c0c0c0;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #ffffff;
+  }
+  .group-title {
+    position: absolute;
+    left: 9px;
+    top: -8px;
+    padding: 0 4px;
+    background: #c0c0c0;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: bold;
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  .listview {
+    background: #ffffff;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow: inset 1px 1px #404040;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-face-color: #c0c0c0;
+    scrollbar-highlight-color: #ffffff;
+    scrollbar-shadow-color: #808080;
+    scrollbar-track-color: #dfdfdf;
+    scrollbar-3dlight-color: #ffffff;
+    scrollbar-arrow-color: #000000;
+    scrollbar-darkshadow-color: #808080;
+  }
+
+  .stat-box {
+    height: 80px;
+    padding: 7px 11px 0;
+    overflow: hidden;
+    background: #c0c0c0;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #ffffff;
+  }
+  .stat-box .k { font-size: 11px; line-height: 16px; font-weight: bold; color: #000000; }
+  .stat-box .v {
+    margin-top: 3px;
+    font-size: 19px;
+    line-height: 24px;
+    font-weight: bold;
+    color: #000080;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stat-box .m {
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 15px;
+    color: #303030;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .page-lead {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 8px;
+    height: 28px;
+    line-height: 25px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 12px;
+    color: #000000;
+  }
+  .page-lead .lead-text { float: left; overflow: hidden; text-overflow: ellipsis; max-width: 72%; }
+  .page-lead b { font-family: Tahoma, Consolas, "SimSun", monospace; color: #000080; }
+  .page-lead .lead-right { float: right; }
+  .updated { display: inline-block; margin-right: 10px; font-size: 11px; color: #303030; vertical-align: middle; }
+  .lead-right .btn { vertical-align: middle; }
+
+  /* ── 01 · Overview ───────────────────────────────────────── */
+  .hero {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 9px;
+    height: 96px;
+    overflow: hidden;
+    color: #ffffff;
+    background: #000080;
+    background: linear-gradient(90deg, #000080 0%, #0b4ca8 55%, #1084d0 100%);
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  }
+  .hero-flag { position: absolute; left: 23px; top: 22px; width: 50px; height: 44px; }
+  .hero-text { position: absolute; left: 92px; top: 12px; right: 174px; overflow: hidden; }
+  .hero-eyebrow {
+    margin-bottom: 4px;
+    font: bold 10px Tahoma, sans-serif;
+    letter-spacing: 1.1px;
+    color: #b9d6ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-title {
+    margin: 0 0 4px;
+    font: bold 24px/31px Tahoma, "SimSun", "宋体", sans-serif;
+    letter-spacing: 0.2px;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .hero-sub {
+    margin: 0;
+    font: 12px/17px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #e0ecff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-badge {
+    position: absolute;
+    right: 18px;
+    top: 14px;
+    width: 134px;
+    height: 66px;
+    padding-top: 5px;
+    overflow: hidden;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid #ffffff;
+    box-shadow: inset 1px 1px #6ba7e8, inset -1px -1px #000040, 1px 1px #000040;
+  }
+  .hero-badge .hb-k { font: bold 9px/13px Tahoma; letter-spacing: 1px; color: #b9d6ff; }
+  .hero-badge .hb-v { font: bold 22px/25px Tahoma; color: #ffffff; }
+  .hero-badge .hb-s { font: 10px/13px Tahoma; color: #dbe9ff; }
+
+  .ov-stats { position: absolute; left: 10px; right: 10px; top: 114px; height: 80px; }
+  .ov-stats .stat-box { float: left; width: 23.5%; margin-right: 2%; }
+  .ov-stats .stat-box.last { margin-right: 0; }
+  .sb-status { width: 32%; }
+  .sb-host { width: 18%; }
+  .sb-dpi { width: 16%; }
+  .sb-mem { width: 17%; }
+  .sb-clock { width: 10%; }
+
+  .ov-actions {
+    left: 10px;
+    top: 202px;
+    height: 190px;
+    width: 55.5%;
+    padding: 18px 13px 10px;
+  }
+  .ov-features {
+    right: 10px;
+    top: 202px;
+    height: 190px;
+    width: 42%;
+    padding: 18px 13px 10px;
+  }
+  .ov-about {
+    left: 10px;
+    right: 10px;
+    top: 401px;
+    bottom: 9px;
+    min-height: 86px;
+  }
+  .about-strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: table;
+    width: 100%;
+    padding: 11px 12px 7px 14px;
+  }
+  .strip-badge-cell { display: table-cell; width: 74px; vertical-align: middle; }
+  .strip-badge {
+    width: 66px;
+    height: 58px;
+    padding-top: 3px;
+    overflow: hidden;
+    text-align: center;
+    color: #ffffff;
+    background: #000080;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow: inset 1px 1px #5b7bc7;
+  }
+  .strip-year { font: bold 18px/26px Tahoma, sans-serif; }
+  .strip-tag {
+    display: inline-block;
+    padding: 0 5px;
+    background: #1084d0;
+    font: bold 10px/15px Tahoma, sans-serif;
+  }
+  .strip-copy-cell { display: table-cell; vertical-align: middle; padding: 0 12px 0 2px; overflow: hidden; }
+  .strip-title {
+    margin-bottom: 1px;
+    font: bold 12px/17px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #000000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .strip-text { font: 11.5px/17px "SimSun", "宋体", Tahoma, sans-serif; color: #202020; }
+  .strip-btn-cell { display: table-cell; width: 86px; vertical-align: middle; text-align: right; }
+  .strip-btn-cell .btn { margin-right: 0; }
+  .quick-row { white-space: nowrap; overflow: hidden; padding-top: 1px; }
+  .quick-row .btn { margin-right: 5px; }
+  .action-status {
+    margin-top: 11px;
+    min-height: 48px;
+    max-height: 68px;
+    padding: 5px 7px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #404040;
+    font: 11.5px/17px "SimSun", "宋体", Tahoma, sans-serif;
+    color: #000000;
+    word-wrap: break-word;
+    word-break: break-all;
+  }
+  .action-status.err { color: #a00000; }
+  .ov-tip { margin-top: 9px; font: 11.5px/17px "SimSun", "宋体", Tahoma, sans-serif; color: #202020; }
+  .feat {
+    height: 27px;
+    line-height: 27px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-bottom: 1px dotted #909090;
+    font: 11.5px Tahoma, "SimSun", "宋体", sans-serif;
+  }
+  .feat.last { border-bottom: none; }
+  .feat-check {
+    position: relative;
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    background: #ffffff;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #404040;
+  }
+  .feat-check:after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 4px;
+    height: 7px;
+    border: solid #008000;
+    border-width: 0 2px 2px 0;
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+  }
+  .feat b { display: inline-block; min-width: 102px; font-weight: bold; color: #000000; margin-right: 4px; }
+  .feat .fd { color: #303030; }
+
+  /* ── 02 · Drives ─────────────────────────────────────────── */
+  .drv-summary { position: absolute; left: 10px; right: 10px; top: 42px; height: 64px; }
+  .drv-summary .stat-box { float: left; width: 32%; height: 64px; margin-right: 2%; padding: 5px 10px 0; }
+  .drv-summary .stat-box.last { margin-right: 0; }
+  .drv-summary .stat-box .v { margin-top: 1px; font-size: 18px; line-height: 23px; }
+  .drv-summary .stat-box .m { margin-top: 0; font-size: 10.5px; line-height: 14px; }
+  .drive-list { position: absolute; left: 10px; right: 10px; top: 114px; bottom: 9px; }
+  .drive-row { position: relative; padding: 8px 12px 7px; border-bottom: 1px dotted #808080; overflow: hidden; }
+  .drive-row.last { border-bottom: none; }
+  .drive-head { height: 22px; overflow: hidden; }
+  .drive-ico { float: left; width: 16px; height: 16px; margin: 3px 10px 0 1px; }
+  .drive-letter { float: left; width: 38px; font: bold 16px/22px Tahoma, sans-serif; color: #000080; }
+  .drive-label { float: left; max-width: 230px; margin-right: 8px; font: bold 12px/22px "SimSun", Tahoma, sans-serif; color: #000000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drive-tag {
+    float: left;
+    height: 17px;
+    line-height: 15px;
+    margin: 3px 4px 0 0;
+    padding: 0 5px;
+    overflow: hidden;
+    white-space: nowrap;
+    background: #c0c0c0;
+    border: 1px solid #808080;
+    font: 10px Tahoma, "SimSun", sans-serif;
+    color: #000000;
+  }
+  .drive-pct { float: right; font: bold 12px/22px Tahoma, "SimSun", sans-serif; color: #000000; white-space: nowrap; }
+  .drive-pct.high { color: #a00000; }
+  .drive-bar {
+    clear: both;
+    height: 15px;
+    margin: 5px 0 5px;
+    padding: 2px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #404040;
+  }
+  .drive-fill {
+    height: 100%;
+    background-color: #008000;
+    background-image: repeating-linear-gradient(90deg, #008000 0, #008000 8px, #c0c0c0 8px, #c0c0c0 11px);
+  }
+  .drive-fill.high {
+    background-color: #a00000;
+    background-image: repeating-linear-gradient(90deg, #a00000 0, #a00000 8px, #c0c0c0 8px, #c0c0c0 11px);
+  }
+  .drive-meta { height: 16px; overflow: hidden; font: 11px/16px Tahoma, "SimSun", sans-serif; color: #202020; }
+  .drive-meta .l { float: left; }
+  .drive-meta .r { float: right; }
+  .empty {
+    padding: 56px 20px;
+    text-align: center;
+    font: 12px/20px "SimSun", Tahoma, sans-serif;
+    color: #303030;
+  }
+
+  /* ── 03 · Host capabilities ──────────────────────────────── */
+  .host-caps {
+    left: 10px;
+    right: 10px;
+    top: 42px;
+    bottom: 211px;
+  }
+  .host-runtime {
+    left: 10px;
+    right: 10px;
+    bottom: 9px;
+    height: 192px;
+  }
+  .cap-list { position: absolute; left: 8px; right: 8px; top: 15px; bottom: 8px; }
+  .cap-head, .cap-row { display: table; width: 100%; table-layout: fixed; }
+  .cap-head {
+    height: 21px;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+    font-size: 11px;
+    color: #000000;
+  }
+  .cap-head > div, .cap-row > div {
+    display: table-cell;
+    vertical-align: middle;
+    padding: 0 7px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .cap-head .c-led, .cap-row .c-led { width: 44px; }
+  .cap-head .c-name, .cap-row .c-name { width: 246px; font-family: Tahoma, Consolas, "SimSun", monospace; }
+  .cap-head .c-state, .cap-row .c-state { width: 62px; text-align: right; }
+  .cap-head .c-name, .cap-head .c-state, .cap-row .c-name, .cap-row .c-state { font-weight: bold; }
+  .cap-row {
+    height: 25px;
+    border-bottom: 1px dotted #a0a0a0;
+    font-size: 11.5px;
+    color: #000000;
+  }
+  .cap-row.last { border-bottom: none; }
+  .cap-row .c-state { color: #404040; }
+  .cap-row .c-desc { color: #202020; }
+  .cap-led {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    vertical-align: -1px;
+    background: #808080;
+    border: 1px solid #404040;
+  }
+  .cap-row.ok .cap-led { background: #00a000; border-color: #006000; }
+  .cap-row.fail .cap-led { background: #c00000; border-color: #600000; }
+  .cap-row.ok .c-state { color: #006000; }
+  .cap-row.fail .c-state { color: #a00000; }
+  .rt-wrap { position: absolute; left: 10px; right: 10px; top: 15px; bottom: 8px; overflow: hidden; }
+  .rt-row { padding: 5px 0 5px; border-bottom: 1px dotted #909090; overflow: hidden; }
+  .rt-row.last { border-bottom: none; }
+  .rt-key { float: left; width: 108px; font: bold 11px/17px Tahoma, "SimSun", sans-serif; color: #000080; }
+  .rt-val { margin-left: 116px; font: 11px/17px Tahoma, Consolas, "SimSun", monospace; color: #000000; word-wrap: break-word; word-break: break-all; }
+
+  /* ── 04 · History ────────────────────────────────────────── */
+  .hist-banner {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 9px;
+    height: 55px;
+    overflow: hidden;
+    color: #ffffff;
+    background: #000080;
+    background: linear-gradient(90deg, #000080 0%, #0b4ca8 55%, #1084d0 100%);
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  }
+  .hist-years {
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    width: 184px;
+    text-align: center;
+    font: bold 18px/29px Tahoma, sans-serif;
+    letter-spacing: 0.4px;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .hist-divider {
+    position: absolute;
+    left: 201px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-left: 1px solid #000040;
+    border-right: 1px solid #6ba7e8;
+  }
+  .hist-heading { position: absolute; left: 218px; right: 98px; top: 7px; overflow: hidden; }
+  .hist-heading .ht {
+    font: bold 16px/22px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hist-heading .hs {
+    margin-top: 1px;
+    font: 11px/15px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #d4e6ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hist-flag { position: absolute; right: 20px; top: 15px; }
+  .hist-left {
+    left: 10px;
+    top: 74px;
+    bottom: 9px;
+    width: 31%;
+    background: #c0c0c0;
+  }
+  .hist-body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    padding: 15px 11px 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-face-color: #c0c0c0;
+    scrollbar-highlight-color: #ffffff;
+    scrollbar-shadow-color: #808080;
+    scrollbar-track-color: #dfdfdf;
+    scrollbar-3dlight-color: #ffffff;
+    scrollbar-arrow-color: #000000;
+    scrollbar-darkshadow-color: #808080;
+  }
+  .file-row {
+    height: 24px;
+    line-height: 24px;
+    overflow: hidden;
+    white-space: nowrap;
+    border-bottom: 1px dotted #909090;
+    font: 11.5px Tahoma, "SimSun", "宋体", sans-serif;
+  }
+  .file-row .fk { float: left; font-weight: bold; color: #000000; }
+  .file-row .fv { float: right; font-weight: bold; color: #000080; }
+  .left-sep { height: 2px; margin: 8px 0 6px; border-top: 1px solid #808080; border-bottom: 1px solid #ffffff; }
+  .left-sub { margin-bottom: 3px; font: bold 12px/17px Tahoma, "SimSun", "宋体", sans-serif; color: #000000; }
+  .local-line { font: 11.5px/19px Tahoma, "SimSun", "宋体", sans-serif; color: #000000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .local-line b { color: #000080; }
+  .led {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    vertical-align: 0;
+    background: #00a000;
+    border: 1px solid #006000;
+  }
+  .local-note { margin-top: 3px; font: 11px/16px "SimSun", "宋体", Tahoma, sans-serif; color: #303030; }
+  .cold-fact { font: 11px/17px "SimSun", "宋体", Tahoma, sans-serif; color: #202020; }
+  .cold-fact b { font-family: Tahoma, "SimSun", sans-serif; color: #000000; }
+
+  .timeline {
+    position: absolute;
+    left: 32%;
+    right: 10px;
+    top: 74px;
+    bottom: 9px;
+    padding: 7px 10px 6px 9px;
+  }
+  .tl-item {
+    position: relative;
+    margin: 0 0 6px 0;
+    padding: 0 0 6px 80px;
+    overflow: hidden;
+    border-bottom: 1px dotted #909090;
+  }
+  .tl-item.last { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .tl-year {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 68px;
+    height: 18px;
+    line-height: 16px;
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    color: #ffffff;
+    background: #000080;
+    border: 1px solid #000000;
+    box-shadow: inset 1px 1px #5b7bc7;
+    font: bold 10.5px Tahoma, sans-serif;
+  }
+  .tl-title { margin-bottom: 1px; font: bold 12px/17px Tahoma, "SimSun", "宋体", sans-serif; color: #000000; }
+  .tl-text { font: 12px/17px "SimSun", "宋体", Tahoma, sans-serif; color: #101010; word-wrap: break-word; word-break: normal; }
+  .tl-text b { color: #000080; font-weight: bold; }
+
+  /* ── Status bar ──────────────────────────────────────────── */
+  .statusbar {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    bottom: 6px;
+    height: 23px;
+    z-index: 20;
+    overflow: hidden;
+  }
+  .sb-pane {
+    float: left;
+    height: 21px;
+    line-height: 19px;
+    margin-right: 3px;
+    padding: 0 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: #c0c0c0;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    font-size: 11px;
+    color: #000000;
+  }
+  .sb-status { width: 44%; }
+  .sb-status.err { color: #a00000; }
+  .sb-host { width: 20%; }
+  .sb-dpi { width: 19%; }
+  .sb-clock { float: right; width: 12%; margin-right: 0; text-align: center; }
+
+  /* ── Taskbar and Start menu ──────────────────────────────── */
+  .taskbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 30px;
+    z-index: 70;
+    padding: 2px 3px 2px 2px;
+    overflow: hidden;
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    box-shadow: inset 0 1px #dfdfdf;
+    white-space: nowrap;
+  }
+  .start-btn {
+    float: left;
+    height: 23px;
+    margin-right: 4px;
+    padding: 0 7px 0 5px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 18px;
+    color: #000000;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .start-btn .winflag { float: left; margin: 3px 4px 0 0; }
+  .start-btn:hover { background: #d0d0d0; }
+  .start-btn:active, .start-btn.open {
+    border-color: #000000 #ffffff #ffffff #000000;
+    box-shadow: inset 1px 1px #808080;
+    padding: 1px 6px 0 6px;
+  }
+  .start-btn.open .winflag { margin: 2px 3px 0 -1px; }
+  .task-sep {
+    float: left;
+    width: 2px;
+    height: 21px;
+    margin: 1px 4px 0 2px;
+    border-left: 1px solid #808080;
+    border-right: 1px solid #ffffff;
+  }
+  .task-btn {
+    float: left;
+    width: 228px;
+    height: 23px;
+    padding: 0 6px;
+    overflow: hidden;
+    text-align: left;
+    white-space: nowrap;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 19px;
+    color: #000000;
+    cursor: pointer;
+  }
+  .task-btn .winflag { float: left; margin: 3px 5px 0 0; }
+  .task-btn .tb-label { display: block; margin-left: 21px; overflow: hidden; text-overflow: ellipsis; }
+  .task-btn:active, .task-btn.active {
+    border-color: #000000 #ffffff #ffffff #000000;
+    box-shadow: inset 1px 1px #808080;
+    background: #b4b4b4;
+    padding: 1px 5px 0 7px;
+  }
+  .task-btn.active .winflag { margin: 2px 4px 0 -1px; }
+  .task-btn.active .tb-label { margin-left: 20px; }
+  .tray {
+    float: right;
+    height: 23px;
+    line-height: 20px;
+    padding: 0 9px;
+    overflow: hidden;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #808080;
+    font: 12px/20px Tahoma, sans-serif;
+    color: #000000;
+    white-space: nowrap;
+  }
+  .tray-led {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    vertical-align: 0;
+    background: #00a000;
+    border: 1px solid #004000;
+  }
+
+  .start-menu {
+    display: none;
+    position: absolute;
+    left: 2px;
+    bottom: 30px;
+    width: 246px;
+    height: 259px;
+    z-index: 95;
+    padding: 3px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080, 2px 2px 0 rgba(0, 0, 0, 0.28);
+  }
+  .start-menu.open { display: block; }
+  .sm-side {
+    position: relative;
+    float: left;
+    width: 24px;
+    height: 249px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #000080 0%, #1084d0 100%);
+    border: 1px solid #000040;
+  }
+  .sm-brand {
+    position: absolute;
+    left: -78px;
+    top: 112px;
+    width: 180px;
+    height: 24px;
+    line-height: 24px;
+    text-align: left;
+    white-space: nowrap;
+    color: #ffffff;
+    font: bold 19px Tahoma, sans-serif;
+    -ms-transform: rotate(-90deg);
+    transform: rotate(-90deg);
+  }
+  .sm-brand span { color: #c0c0c0; }
+  .sm-items { margin-left: 27px; overflow: hidden; }
+  .sm-item {
+    display: block;
+    width: 100%;
+    height: 29px;
+    line-height: 29px;
+    padding: 0 8px;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    white-space: nowrap;
+    font: 12.5px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #000000;
+    cursor: pointer;
+  }
+  .sm-item:hover { background: #000080; color: #ffffff; }
+  .sm-item svg { display: inline-block; margin: 0 8px 0 0; vertical-align: -3px; }
+  .sm-item .sm-text { vertical-align: middle; }
+  .sm-item .sm-arrow { float: right; font: bold 11px Tahoma; color: inherit; margin-right: 2px; }
+  .sm-sep { height: 2px; margin: 3px 4px; border-top: 1px solid #808080; border-bottom: 1px solid #ffffff; }
+
+  /* ── About dialog ────────────────────────────────────────── */
+  .modal-mask {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 150;
+    background: rgba(0, 0, 0, 0.16);
+  }
+  .modal-mask.open { display: table; width: 100%; height: 100%; }
+  .modal-cell { display: table-cell; vertical-align: middle; text-align: center; }
+  .about-dialog {
+    display: inline-block;
+    width: 404px;
+    padding: 3px;
+    text-align: left;
+    vertical-align: middle;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #dfdfdf #000000 #000000 #dfdfdf;
+    box-shadow: inset 1px 1px #ffffff, inset -1px -1px #808080, 2px 2px 0 rgba(0, 0, 0, 0.32);
+  }
+  .about-title {
+    height: 22px;
+    line-height: 22px;
+    padding: 0 5px;
+    color: #ffffff;
+    background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+    font-weight: bold;
+    font-size: 12px;
+  }
+  .about-body { padding: 15px 16px 8px; overflow: hidden; }
+  .about-flag { float: left; width: 48px; height: 44px; margin: 2px 14px 0 0; }
+  .about-text { margin-left: 62px; }
+  .about-text h3 { margin: 0 0 4px; font: bold 14px/20px Tahoma, "SimSun", "宋体", sans-serif; color: #000080; }
+  .about-text p { margin: 0 0 3px; font: 11.5px/17px "SimSun", "宋体", Tahoma, sans-serif; color: #101010; }
+  .about-rule { clear: both; height: 2px; margin: 11px 0 8px; border-top: 1px solid #808080; border-bottom: 1px solid #ffffff; }
+  .about-warn { font: 11px/16px "SimSun", "宋体", Tahoma, sans-serif; color: #303030; }
+  .about-actions { padding: 2px 0 10px; text-align: center; }
+
+  /* ── 2.0 · Real HTA client only (no desktop simulation) ──── */
+  .screen { background: #c0c0c0; }
+  .app {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 3px;
+    overflow: hidden;
+    background: #c0c0c0;
+  }
+  .tabbar { top: 72px; }
+  .page-frame { top: 97px; bottom: 33px; }
+  .addr-wrap { left: 311px; }
+  .tab { padding: 0 12px; }
+  .tab.active { padding-left: 14px; padding-right: 14px; }
+  .page-lead .lead-text { max-width: 76%; }
+  .ov-actions { height: 210px; }
+  .ov-features { height: 210px; }
+  .ov-about { top: 431px; }
+  .quick-row .btn { margin-right: 4px; }
+
+  /* ── 05 · Device list (WMI) ──────────────────────────────── */
+  .dev-summary { position: absolute; left: 10px; right: 10px; top: 42px; height: 64px; }
+  .dev-summary .stat-box { float: left; width: 32%; height: 64px; margin-right: 2%; padding: 5px 10px 0; }
+  .dev-summary .stat-box.last { margin-right: 0; }
+  .dev-summary .stat-box .v { margin-top: 1px; font-size: 18px; line-height: 23px; color: #000080; }
+  .dev-summary .stat-box .m { margin-top: 0; font-size: 10.5px; line-height: 14px; }
+  .dev-filter {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 111px;
+    height: 28px;
+    line-height: 25px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .dev-filter .fl { float: left; }
+  .dev-filter .fr { float: right; font-size: 11px; color: #303030; }
+  .dev-filter label { font-size: 11.5px; margin-right: 4px; }
+  .txt {
+    height: 23px;
+    line-height: 21px;
+    padding: 0 6px;
+    vertical-align: middle;
+    background: #ffffff;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #404040;
+    font: 11.5px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #000000;
+  }
+  .txt:focus { background: #ffffe1; outline: none; }
+  #deviceSearch { width: 256px; }
+  .dev-select {
+    height: 23px;
+    margin-left: 6px;
+    vertical-align: middle;
+    background: #ffffff;
+    border: 1px solid #808080;
+    font: 11.5px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #000000;
+  }
+  #deviceClassFilter { width: 156px; }
+  .dev-filter .btn.small { margin-left: 7px; vertical-align: middle; }
+  .dev-head-wrap { position: absolute; left: 10px; right: 36%; top: 147px; height: 22px; }
+  .dev-head {
+    display: table;
+    width: 100%;
+    height: 22px;
+    table-layout: fixed;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+    font: bold 11px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #000000;
+  }
+  .dev-head > div, .dev-row > div {
+    display: table-cell;
+    vertical-align: middle;
+    padding: 0 7px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dev-head .dc-name, .dev-row .dc-name { width: auto; }
+  .dev-head .dc-class, .dev-row .dc-class { width: 108px; }
+  .dev-head .dc-mfr, .dev-row .dc-mfr { width: 134px; }
+  .dev-head .dc-status, .dev-row .dc-status { width: 56px; text-align: right; }
+  .device-list { position: absolute; left: 10px; right: 36%; top: 172px; bottom: 9px; }
+  .dev-row {
+    display: table;
+    width: 100%;
+    height: 25px;
+    table-layout: fixed;
+    overflow: hidden;
+    border-bottom: 1px dotted #a0a0a0;
+    font: 11.5px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #000000;
+    cursor: pointer;
+  }
+  .dev-row:hover { background: #e8eef8; }
+  .dev-row.sel, .dev-row.sel:hover { background: #000080; color: #ffffff; }
+  .dev-row .dc-name { font-weight: bold; }
+  .dev-row.sel .dc-class, .dev-row.sel .dc-mfr { color: #dce7ff; }
+  .dev-row .dc-status { font-weight: bold; color: #006000; }
+  .dev-row .dc-status.warn { color: #a00000; }
+  .dev-row.sel .dc-status, .dev-row.sel .dc-status.warn { color: #ffffff; }
+  .dev-led {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    vertical-align: 0;
+    background: #00a000;
+    border: 1px solid #006000;
+  }
+  .dev-led.warn { background: #c00000; border-color: #600000; }
+  .dev-led.off { background: #808080; border-color: #404040; }
+  .dev-row.sel .dev-led { border-color: #ffffff; }
+  .device-detail {
+    position: absolute;
+    right: 10px;
+    top: 147px;
+    bottom: 9px;
+    width: 34.2%;
+    background: #c0c0c0;
+  }
+  .det-scroll {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    padding: 17px 12px 9px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-face-color: #c0c0c0;
+    scrollbar-highlight-color: #ffffff;
+    scrollbar-shadow-color: #808080;
+    scrollbar-track-color: #dfdfdf;
+    scrollbar-3dlight-color: #ffffff;
+    scrollbar-arrow-color: #000000;
+    scrollbar-darkshadow-color: #808080;
+  }
+  .det-title { margin-bottom: 6px; font: bold 14px/20px Tahoma, "SimSun", "宋体", sans-serif; color: #000080; word-wrap: break-word; word-break: break-all; }
+  .det-led-row { margin-bottom: 6px; font: 11.5px/17px Tahoma, "SimSun", "宋体", sans-serif; color: #000000; }
+  .det-rule { height: 2px; margin: 7px 0 6px; border-top: 1px solid #808080; border-bottom: 1px solid #ffffff; }
+  .det-row { padding: 3px 0; overflow: hidden; font: 11.5px/17px Tahoma, "SimSun", "宋体", sans-serif; }
+  .det-k { float: left; width: 82px; font-weight: bold; color: #000080; }
+  .det-v { margin-left: 88px; color: #000000; word-wrap: break-word; word-break: break-all; }
+  .det-v.mono { font: 11px/17px Tahoma, Consolas, "SimSun", monospace; }
+  .det-note { margin-top: 10px; padding-top: 7px; border-top: 1px dotted #909090; font: 11px/16px "SimSun", "宋体", Tahoma, sans-serif; color: #303030; }
+
+  /* ── 06 · System powers (unsandboxed) ────────────────────── */
+  .power-profile { position: absolute; left: 10px; top: 42px; width: 56%; height: 268px; padding: 15px 12px 7px; overflow: visible; }
+  .power-lab { position: absolute; right: 10px; top: 42px; width: 42%; height: 268px; overflow: visible; }
+  .power-procs { position: absolute; left: 10px; right: 10px; top: 322px; bottom: 9px; }
+  .power-profile .rt-wrap { left: 10px; right: 10px; top: 15px; bottom: 8px; }
+  .power-profile .rt-row { padding: 7px 0; }
+  .power-profile .rt-key { width: 96px; }
+  .power-profile .rt-val { margin-left: 104px; }
+  .lab-body { position: absolute; left: 11px; right: 11px; top: 15px; bottom: 8px; overflow-y: auto; overflow-x: hidden; }
+  .lab-name { margin-bottom: 2px; font: bold 12px/17px Tahoma, "SimSun", "宋体", sans-serif; color: #000080; }
+  .lab-desc { margin-bottom: 6px; font: 11px/16px "SimSun", "宋体", Tahoma, sans-serif; color: #202020; }
+  .lab-result {
+    min-height: 36px;
+    max-height: 42px;
+    margin-top: 5px;
+    padding: 3px 6px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #808080;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    box-shadow: inset 1px 1px #404040;
+    font: 11px/15px "SimSun", "宋体", Tahoma, sans-serif;
+    color: #000000;
+    word-wrap: break-word;
+    word-break: break-all;
+  }
+  .lab-result.ok { color: #004000; }
+  .lab-result.err { color: #a00000; }
+  .lab-sep { height: 2px; margin: 7px 0 8px; border-top: 1px solid #808080; border-bottom: 1px solid #ffffff; }
+  .proc-meta {
+    position: absolute;
+    right: 10px;
+    top: -8px;
+    padding: 0 4px;
+    background: #c0c0c0;
+    font: 11px/15px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #303030;
+    white-space: nowrap;
+  }
+  .proc-wrap {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 14px;
+    bottom: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #ffffff;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow: inset 1px 1px #404040;
+    scrollbar-face-color: #c0c0c0;
+    scrollbar-highlight-color: #ffffff;
+    scrollbar-shadow-color: #808080;
+    scrollbar-track-color: #dfdfdf;
+    scrollbar-3dlight-color: #ffffff;
+    scrollbar-arrow-color: #000000;
+    scrollbar-darkshadow-color: #808080;
+  }
+  .pc-head, .pc-row { display: table; width: 100%; table-layout: fixed; }
+  .pc-head {
+    height: 21px;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+    font: bold 11px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #000000;
+  }
+  .pc-head > div, .pc-row > div {
+    display: table-cell;
+    vertical-align: middle;
+    padding: 0 7px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .pc-head .p-name, .pc-row .p-name { width: 232px; }
+  .pc-head .p-pid, .pc-row .p-pid { width: 74px; }
+  .pc-head .p-mem, .pc-row .p-mem { width: 102px; }
+  .pc-head .p-thread, .pc-row .p-thread { width: 62px; }
+  .pc-head .p-handle, .pc-row .p-handle { width: 62px; }
+  .pc-head .p-pid, .pc-head .p-mem, .pc-head .p-thread, .pc-head .p-handle { text-align: right; }
+  .pc-row {
+    height: 25px;
+    border-bottom: 1px dotted #a0a0a0;
+    font: 11.5px Tahoma, "SimSun", "宋体", sans-serif;
+    color: #000000;
+  }
+  .pc-row .p-name { font-weight: bold; }
+  .pc-row .p-pid, .pc-row .p-mem, .pc-row .p-thread, .pc-row .p-handle { text-align: right; font-family: Tahoma, Consolas, "SimSun", monospace; }
+  .pc-row .p-path { color: #303030; font-size: 11px; }
+  .sb-status { width: 32%; }
+  .sb-host { width: 18%; }
+  .sb-dpi { width: 16%; }
+  .sb-mem { width: 17%; }
+  .sb-clock { width: 10%; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="app" id="appRoot">
+
+    <div class="menubar">
+      <div class="menu-root" id="mr-file">
+        <button class="menu-btn" onclick="toggleDrop('mr-file');event.cancelBubble=true;">文件(<u>F</u>)</button>
+        <div class="dropdown" id="drop-file">
+          <button class="mi" onclick="openNewWindow(); closePopups(event); event.cancelBubble=true;">新建窗口<span class="sc">N</span></button>
+          <button class="mi" onclick="openNotepad(); closePopups(event); event.cancelBubble=true;">打开记事本<span class="sc">T</span></button>
+          <div class="mi-sep"></div>
+          <button class="mi" onclick="closePopups(event); event.cancelBubble=true; exitApp();">退出<span class="sc">Alt+F4</span></button>
+        </div>
+      </div>
+      <div class="menu-root" id="mr-view">
+        <button class="menu-btn" onclick="toggleDrop('mr-view');event.cancelBubble=true;">查看(<u>V</u>)</button>
+        <div class="dropdown" id="drop-view">
+          <button class="mi" onclick="showPanel('overview'); closePopups(event); event.cancelBubble=true;">总览<span class="sc">1</span></button>
+          <button class="mi" onclick="showPanel('drives'); closePopups(event); event.cancelBubble=true;">本机磁盘<span class="sc">2</span></button>
+          <button class="mi" onclick="showPanel('devices'); closePopups(event); event.cancelBubble=true;">设备列表<span class="sc">3</span></button>
+          <button class="mi" onclick="showPanel('power'); closePopups(event); event.cancelBubble=true;">系统神力<span class="sc">4</span></button>
+          <button class="mi" onclick="showPanel('host'); closePopups(event); event.cancelBubble=true;">宿主能力<span class="sc">5</span></button>
+          <button class="mi" onclick="showPanel('history'); closePopups(event); event.cancelBubble=true;">MSHTA 历史<span class="sc">6</span></button>
+          <div class="mi-sep"></div>
+          <button class="mi" onclick="refreshAll(true); closePopups(event); event.cancelBubble=true;">刷新全部数据<span class="sc">F5</span></button>
+        </div>
+      </div>
+      <div class="menu-root" id="mr-help">
+        <button class="menu-btn" onclick="toggleDrop('mr-help');event.cancelBubble=true;">帮助(<u>H</u>)</button>
+        <div class="dropdown" id="drop-help">
+          <button class="mi" onclick="showPanel('history'); closePopups(event); event.cancelBubble=true;">为什么会有 MSHTA？<span class="sc"></span></button>
+          <button class="mi" onclick="showPanel('host'); closePopups(event); event.cancelBubble=true;">ActiveX 组件检测<span class="sc"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool-btn" title="重新读取所有本机信息" onclick="refreshAll(true)">
+        <svg width="22" height="22" viewBox="0 0 16 16">
+          <path d="M12.8 5.2A5.3 5.3 0 1 0 13.3 9.5" fill="none" stroke="#008000" stroke-width="2"/><path d="M12.8 1.6L13.1 6.5L8.6 5.3Z" fill="#008000"/><path d="M4.2 11.6A5.3 5.3 0 0 0 9 13.7" fill="none" stroke="#000080" stroke-width="1.2"/>
+        </svg>
+        <span>刷新</span>
+      </button>
+      <button class="tool-btn" title="再启动一个独立的 HTA 实例" onclick="openNewWindow()">
+        <svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="9" height="8" fill="#c0c0c0" stroke="#000" stroke-width="1"/><rect x="2" y="2" width="9" height="2" fill="#000080"/><rect x="5" y="5" width="9" height="9" fill="#c0c0c0" stroke="#000" stroke-width="1"/><rect x="5" y="5" width="9" height="2" fill="#1084d0"/><rect x="7" y="8" width="5" height="4" fill="#008080"/>
+        </svg>
+        <span>新窗口</span>
+      </button>
+      <button class="tool-btn" title="启动记事本" onclick="openNotepad()">
+        <svg width="22" height="22" viewBox="0 0 16 16">
+          <rect x="3" y="1" width="10" height="14" fill="#fff" stroke="#000" stroke-width="1"/><rect x="5" y="2" width="1" height="12" fill="#c00000"/><rect x="7" y="4" width="4" height="1" fill="#000080"/><rect x="7" y="6" width="5" height="1" fill="#000080"/><rect x="7" y="8" width="4" height="1" fill="#000080"/><rect x="7" y="10" width="5" height="1" fill="#000080"/><rect x="7" y="12" width="3" height="1" fill="#000080"/><polygon points="11,1 13,3 13,1" fill="#c0c0c0" stroke="#000" stroke-width="1"/>
+        </svg>
+        <span>记事本</span>
+      </button>
+      <button class="tool-btn" title="阅读 MSHTA 历史" onclick="showPanel('history')">
+        <svg width="22" height="22" viewBox="0 0 16 16">
+          <circle cx="8" cy="8" r="6" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M8 4v4l3 2" fill="none" stroke="#000080" stroke-width="1.7"/><rect x="7" y="1" width="2" height="2" fill="#000"/>
+        </svg>
+        <span>历史</span>
+      </button>
+      <div class="tool-sep"></div>
+      <button class="tool-btn" title="退出应用" onclick="exitApp()">
+        <svg width="22" height="22" viewBox="0 0 16 16">
+          <rect x="3" y="1" width="8" height="14" fill="#806000" stroke="#000" stroke-width="1"/><rect x="5" y="3" width="4" height="4" fill="#c0a060"/><rect x="9" y="8" width="2" height="2" fill="#ffff00"/><path d="M9 9h5M11.5 6.5L14 9l-2.5 2.5" fill="none" stroke="#008000" stroke-width="1.7"/>
+        </svg>
+        <span>退出</span>
+      </button>
+      <div class="addr-wrap">
+        <span class="addr-label">位置</span>
+        <span class="addr-box" id="addrBox">Pulse.hta</span>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <button class="tab active" id="tab-overview" onclick="showPanel('overview')">总览</button>
+      <button class="tab" id="tab-drives" onclick="showPanel('drives')">本机磁盘</button>
+      <button class="tab" id="tab-devices" onclick="showPanel('devices')">设备列表</button>
+      <button class="tab" id="tab-power" onclick="showPanel('power')">系统神力</button>
+      <button class="tab" id="tab-host" onclick="showPanel('host')">宿主能力</button>
+      <button class="tab" id="tab-history" onclick="showPanel('history')">MSHTA 历史</button>
+    </div>
+
+    <div class="page-frame">
+
+      <!-- 01 · Overview -->
+      <div class="page active" id="page-overview">
+        <div class="hero">
+          <div class="hero-flag">
+            <span class="winflag big"><i class="wf-r"></i><i class="wf-g"></i><i class="wf-b"></i><i class="wf-y"></i></span>
+          </div>
+          <div class="hero-text">
+            <div class="hero-eyebrow" id="heroKicker">MICROSOFT HTML APPLICATION HOST · EST. 1999</div>
+            <div class="hero-title">你的桌面，也能跑 HTML。</div>
+            <div class="hero-sub">Pulse 98：用 Windows 98 的方式，重新打开一个 1999 年的系统组件。</div>
+          </div>
+          <div class="hero-badge">
+            <div class="hb-k">FIRST SHIPPED</div>
+            <div class="hb-v">1999</div>
+            <div class="hb-s">Internet Explorer 5</div>
+          </div>
+        </div>
+
+        <div class="ov-stats">
+          <div class="stat-box">
+            <div class="k">计算机名</div>
+            <div class="v" id="statHost">读取中</div>
+            <div class="m" id="statUser">环境变量 · COMPUTERNAME</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">屏幕分辨率</div>
+            <div class="v" id="statScreen">— × —</div>
+            <div class="m" id="statAvail">可用区域 —</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">渲染模式</div>
+            <div class="v" id="statEngine">IE —</div>
+            <div class="m">MSHTML / Trident 引擎</div>
+          </div>
+          <div class="stat-box last">
+            <div class="k">本页内存占用</div>
+            <div class="v" id="statMem">读取中</div>
+            <div class="m" id="statMemSub">专用工作集 · 总计 —</div>
+          </div>
+        </div>
+
+        <div class="group-box ov-actions">
+          <div class="group-title">快捷操作</div>
+          <div class="quick-row">
+            <button class="btn default" onclick="refreshAll(true)">刷新状态</button>
+            <button class="btn" onclick="openNewWindow()">新窗口</button>
+            <button class="btn" onclick="openNotepad()">打开记事本</button>
+            <button class="btn" onclick="showPanel('devices')">设备列表</button>
+          </div>
+          <div class="action-status" id="actionStatus">正在初始化 Pulse 98……</div>
+          <div class="ov-tip">这个窗口不是网页截图：主机名、磁盘容量、PnP 设备、进程、注册表和剪贴板，全部直接来自当前这台机器。</div>
+        </div>
+
+        <div class="group-box ov-features">
+          <div class="group-title">系统特性</div>
+          <div class="feat"><span class="feat-check"></span><b>ActiveX 桥接</b><span class="fd">直接调用本机 COM 组件</span></div>
+          <div class="feat"><span class="feat-check"></span><b>WMI 设备/进程</b><span class="fd">现场枚举硬件与内存快照</span></div>
+          <div class="feat"><span class="feat-check"></span><b>桌面权限</b><span class="fd">剪贴板、注册表、文件夹透视</span></div>
+          <div class="feat"><span class="feat-check"></span><b>多窗口</b><span class="fd">一次启动多个独立实例</span></div>
+          <div class="feat"><span class="feat-check"></span><b>零外部依赖</b><span class="fd">单个 .hta 文件即可运行</span></div>
+          <div class="feat last"><span class="feat-check"></span><b>HiDPI 自适应</b><span class="fd" id="featDpi">按系统 DPI 缩放界面</span></div>
+        </div>
+
+        <div class="group-box ov-about">
+          <div class="group-title">MSHTA 速览 · 1999 → 今天</div>
+          <div class="about-strip">
+            <div class="strip-badge-cell">
+              <div class="strip-badge"><div class="strip-year">1999</div><div class="strip-tag">IE5</div></div>
+            </div>
+            <div class="strip-copy-cell">
+              <div class="strip-title">一段比大多数前端框架都长的生命周期。</div>
+              <div class="strip-text">它出生在 IE5，经历过“完全信任”的黄金年代，也成了攻击者手里的 LOLBin。IE11 在 2022 年退役，mshta.exe 却仍随 Windows 10 / 11 提供——包括正在运行这个窗口的系统。</div>
+            </div>
+            <div class="strip-btn-cell"><button class="btn" onclick="showPanel('history')">阅读历史</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 · Drives -->
+      <div class="page" id="page-drives">
+        <div class="page-lead">
+          <span class="lead-text">通过 <b>Scripting.FileSystemObject</b> 现场读取固定磁盘；容量与使用率不是演示数据。</span>
+          <span class="lead-right"><span class="updated" id="driveUpdated">更新于 --:--:--</span><button class="btn small" onclick="loadDrives(); setActionStatus('ok', '磁盘信息已刷新 · ' + clockParts().time);">刷新磁盘</button></span>
+        </div>
+        <div class="drv-summary">
+          <div class="stat-box">
+            <div class="k">固定磁盘</div>
+            <div class="v" id="diskCount">—</div>
+            <div class="m">已就绪的本地卷</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">总容量</div>
+            <div class="v" id="diskTotal">—</div>
+            <div class="m" id="diskTotalSub">所有固定磁盘之和</div>
+          </div>
+          <div class="stat-box last">
+            <div class="k">当前可用</div>
+            <div class="v" id="diskFree">—</div>
+            <div class="m" id="diskFreeSub">剩余空间</div>
+          </div>
+        </div>
+        <div class="listview drive-list" id="driveList">
+          <div class="empty">正在读取本机磁盘……</div>
+        </div>
+      </div>
+
+      <!-- 03 · Devices -->
+      <div class="page" id="page-devices">
+        <div class="page-lead">
+          <span class="lead-text">通过 WMI <b>Win32_PnPEntity</b> 直接枚举即插即用设备；搜索、类别筛选与详情都在本地完成。</span>
+          <span class="lead-right"><span class="updated" id="deviceUpdated">更新于 --:--:--</span><button class="btn small" onclick="loadDevices(true)">刷新设备</button></span>
+        </div>
+
+        <div class="dev-summary">
+          <div class="stat-box">
+            <div class="k">即插即用设备</div>
+            <div class="v" id="devTotal">—</div>
+            <div class="m">WMI 返回的 PnP 实体</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">设备类别</div>
+            <div class="v" id="devClasses">—</div>
+            <div class="m">按 PNPClass 去重</div>
+          </div>
+          <div class="stat-box last">
+            <div class="k">状态异常</div>
+            <div class="v" id="devProblems">—</div>
+            <div class="m">Status 非 OK 或错误码非 0</div>
+          </div>
+        </div>
+
+        <div class="dev-filter">
+          <span class="fl">
+            <label for="deviceSearch">查找</label><input class="txt" type="text" id="deviceSearch" autocomplete="off" onkeyup="applyDeviceFilter()" oninput="applyDeviceFilter()" onchange="applyDeviceFilter()" /><select class="dev-select" id="deviceClassFilter" onchange="applyDeviceFilter()"><option value="">全部类别</option></select><button class="btn small" onclick="clearDeviceFilter()">清除筛选</button>
+          </span>
+          <span class="fr" id="deviceShown">显示 — / —</span>
+        </div>
+
+        <div class="dev-head-wrap">
+          <div class="dev-head">
+            <div class="dc-name">设备名称</div>
+            <div class="dc-class">类别</div>
+            <div class="dc-mfr">厂商</div>
+            <div class="dc-status">状态</div>
+          </div>
+        </div>
+        <div class="listview device-list" id="deviceList">
+          <div class="empty">正在通过 WMI 枚举设备……</div>
+        </div>
+
+        <div class="group-box device-detail">
+          <div class="group-title">设备详情</div>
+          <div class="det-scroll">
+          <div class="det-title" id="devDetailName">未选择设备</div>
+          <div class="det-led-row"><span class="dev-led off" id="devDetailLed"></span><span id="devDetailStatus">请选择左侧设备</span></div>
+          <div class="det-rule"></div>
+          <div class="det-row"><div class="det-k">PNP 类别</div><div class="det-v" id="devDetailClass">—</div></div>
+          <div class="det-row"><div class="det-k">厂商</div><div class="det-v" id="devDetailMfr">—</div></div>
+          <div class="det-row"><div class="det-k">错误代码</div><div class="det-v" id="devDetailErr">—</div></div>
+          <div class="det-row"><div class="det-k">服务</div><div class="det-v" id="devDetailService">—</div></div>
+          <div class="det-row"><div class="det-k">DeviceID</div><div class="det-v mono" id="devDetailId">—</div></div>
+          <div class="det-note">WMI 只读查询，不会安装、禁用或卸载任何设备。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 · System powers -->
+      <div class="page" id="page-power">
+        <div class="page-lead">
+          <span class="lead-text">没有浏览器沙盒：直接读 WMI、注册表与进程内存，还能写剪贴板、透视本机文件夹。</span>
+          <span class="lead-right"><span class="updated" id="powerUpdated">更新于 --:--:--</span><button class="btn small" onclick="loadPowers(true)">重新读取</button></span>
+        </div>
+
+        <div class="group-box power-profile">
+          <div class="group-title">系统档案 · WMI + 注册表</div>
+          <div class="rt-wrap">
+            <div class="rt-row"><div class="rt-key">操作系统</div><div class="rt-val" id="sysOs">读取中…</div></div>
+            <div class="rt-row"><div class="rt-key">内核版本</div><div class="rt-val" id="sysVersion">读取中…</div></div>
+            <div class="rt-row"><div class="rt-key">注册表版本</div><div class="rt-val" id="sysRegistry">读取中…</div></div>
+            <div class="rt-row"><div class="rt-key">处理器</div><div class="rt-val" id="sysCpu">读取中…</div></div>
+            <div class="rt-row"><div class="rt-key">物理内存</div><div class="rt-val" id="sysMemory">读取中…</div></div>
+            <div class="rt-row last"><div class="rt-key">上次启动</div><div class="rt-val" id="sysBoot">读取中…</div></div>
+          </div>
+        </div>
+
+        <div class="group-box power-lab">
+          <div class="group-title">桌面权限实验 · 无沙盒</div>
+          <div class="lab-body">
+            <div class="lab-item">
+              <div class="lab-name">剪贴板直写 / 回读</div>
+              <div class="lab-desc">把当前系统摘要写入 Windows 剪贴板并读回验证。</div>
+              <button class="btn small" onclick="copySystemSummary()">写入并读取</button>
+              <div class="lab-result" id="clipResult">尚未执行。</div>
+            </div>
+            <div class="lab-sep"></div>
+            <div class="lab-item">
+              <div class="lab-name">文件系统 · 文件夹透视</div>
+              <div class="lab-desc">调用系统文件夹选择器，再用 FSO 统计当前层内容。</div>
+              <button class="btn small" onclick="pickFolderAndCount()">选择文件夹</button>
+              <div class="lab-result" id="folderResult">尚未选择文件夹。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-box power-procs">
+          <div class="group-title">进程快照 · Win32_Process</div>
+          <div class="proc-meta" id="procMeta">读取中…</div>
+          <div class="proc-wrap" id="procWrap">
+            <div class="empty">正在读取进程列表……</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 · Host capabilities -->
+      <div class="page" id="page-host">
+        <div class="page-lead">
+          <span class="lead-text">HTA 默认可以创建 <b>ActiveXObject</b>；下面六项探测都是现场执行，不依赖服务器或外部脚本。</span>
+        </div>
+
+        <div class="group-box host-caps">
+          <div class="group-title">ActiveX 组件现场检测</div>
+          <div class="listview cap-list" id="capList">
+            <div class="cap-head">
+              <div class="c-led">状态</div>
+              <div class="c-name">ProgID</div>
+              <div class="c-desc">用途</div>
+              <div class="c-state">结果</div>
+            </div>
+            <div class="cap-row" id="cap-shell">
+              <div class="c-led"><span class="cap-led"></span></div>
+              <div class="c-name">WScript.Shell</div>
+              <div class="c-desc">读取环境变量、启动本机程序</div>
+              <div class="c-state">检测中</div>
+            </div>
+            <div class="cap-row" id="cap-fso">
+              <div class="c-led"><span class="cap-led"></span></div>
+              <div class="c-name">Scripting.FileSystemObject</div>
+              <div class="c-desc">读写文件、枚举磁盘与文件夹</div>
+              <div class="c-state">检测中</div>
+            </div>
+            <div class="cap-row" id="cap-shellapp">
+              <div class="c-led"><span class="cap-led"></span></div>
+              <div class="c-name">Shell.Application</div>
+              <div class="c-desc">打开文件夹、调用资源管理器</div>
+              <div class="c-state">检测中</div>
+            </div>
+            <div class="cap-row" id="cap-stream">
+              <div class="c-led"><span class="cap-led"></span></div>
+              <div class="c-name">ADODB.Stream</div>
+              <div class="c-desc">读写文本或二进制数据流</div>
+              <div class="c-state">检测中</div>
+            </div>
+            <div class="cap-row" id="cap-xmlhttp">
+              <div class="c-led"><span class="cap-led"></span></div>
+              <div class="c-name">MSXML2.XMLHTTP</div>
+              <div class="c-desc">发起本机或远程 HTTP 请求</div>
+              <div class="c-state">检测中</div>
+            </div>
+            <div class="cap-row last" id="cap-wmi">
+              <div class="c-led"><span class="cap-led"></span></div>
+              <div class="c-name">WbemScripting.SWbemLocator</div>
+              <div class="c-desc">查询 WMI 系统与硬件信息</div>
+              <div class="c-state">检测中</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-box host-runtime">
+          <div class="group-title">运行时信息</div>
+          <div class="rt-wrap">
+            <div class="rt-row">
+              <div class="rt-key">USER-AGENT</div>
+              <div class="rt-val" id="rtUserAgent">—</div>
+            </div>
+            <div class="rt-row">
+              <div class="rt-key">文档模式</div>
+              <div class="rt-val" id="rtMode">—</div>
+            </div>
+            <div class="rt-row last">
+              <div class="rt-key">宿主程序</div>
+              <div class="rt-val">mshta.exe · Windows HTML Application Host · JScript</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06 · History -->
+      <div class="page" id="page-history">
+        <div class="hist-banner">
+          <div class="hist-years" id="histYears">1999 → 2026</div>
+          <div class="hist-divider"></div>
+          <div class="hist-heading">
+            <div class="ht">从 IE5 的副产物，到 Windows 11 的活化石</div>
+            <div class="hs">HTML Application Host · <span id="histAge">27</span> 年，仍然住在 System32 里</div>
+          </div>
+          <div class="hist-flag">
+            <span class="winflag big"><i class="wf-r"></i><i class="wf-g"></i><i class="wf-b"></i><i class="wf-y"></i></span>
+          </div>
+        </div>
+
+        <div class="group-box hist-left">
+          <div class="group-title">版本档案 · MSHTA</div>
+          <div class="hist-body">
+            <div class="file-row"><span class="fk">首次登场</span><span class="fv">1999 · IE5</span></div>
+            <div class="file-row"><span class="fk">宿主程序</span><span class="fv">mshta.exe</span></div>
+            <div class="file-row"><span class="fk">渲染内核</span><span class="fv">MSHTML / Trident</span></div>
+            <div class="file-row"><span class="fk">脚本引擎</span><span class="fv">JScript / VBScript</span></div>
+            <div class="file-row"><span class="fk">权限模型</span><span class="fv">完全信任（本机）</span></div>
+            <div class="file-row"><span class="fk">当前状态</span><span class="fv">Windows 10 / 11 随附</span></div>
+
+            <div class="left-sep"></div>
+            <div class="left-sub">本机现状（现场检测）</div>
+            <div class="local-line"><span class="led"></span>mshta.exe 已安装</div>
+            <div class="local-line"><span class="led"></span>文档模式 <b id="histMode">IE11</b></div>
+            <div class="local-line"><span class="led"></span>ActiveX 探测 <b id="histActiveX">检测中</b></div>
+            <div class="local-note">System32：11.00.26100.9949<br>SysWOW64：11.00.26100.8951</div>
+
+            <div class="left-sep"></div>
+            <div class="cold-fact"><b>冷知识：</b>只要给 HTML 换个 .hta 扩展名，mshta.exe 就会把它当作完全信任的桌面程序启动——这正是它既方便又危险的原因。</div>
+          </div>
+        </div>
+
+        <div class="listview timeline" id="timeline">
+          <div class="tl-item">
+            <div class="tl-year">1999</div>
+            <div class="tl-title">从 IE5 里长出来</div>
+            <div class="tl-text"><b>HTML Application</b> 随 IE5 登场，也与集成 IE5 的 Windows 98 SE 同期。用 HTML、CSS 和 JScript / VBScript 就能写“Windows 程序”，由 mshta.exe 直接启动——没有地址栏，也没有标签页。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2000–03</div>
+            <div class="tl-title">迷你应用平台</div>
+            <div class="tl-text">Windows 2000 / XP 继续随附 HTA；<b>&lt;HTA:APPLICATION&gt;</b> 可定制窗口边框与图标。完全信任模型让它能读写文件、调用 ActiveX、启动进程，成为内网工具和运维脚本的快车道。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2006–15</div>
+            <div class="tl-title">能力越大，风险越大</div>
+            <div class="tl-text">IE7 / IE8 / IE11 时代，浏览器安全模型持续收紧，UAC 也限制了默认权限；但 HTA 的“完全信任”模型仍在。绕过与补丁交替出现，开发者也逐渐转向 .NET、Electron 等新框架。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2022</div>
+            <div class="tl-title">IE 退役，MSHTA 没退</div>
+            <div class="tl-text">6 月 15 日，IE11 桌面应用停止支持。mshta.exe 与 MSHTML 渲染引擎却仍留在 Windows 10 / 11 中：HTA 不是 IE 浏览器窗口，浏览器入口退役并不等于宿主退役。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2023–今</div>
+            <div class="tl-title">活化石，也是 LOLBin</div>
+            <div class="tl-text">mshta.exe 是微软签名的系统程序，也被攻击者用来代理执行恶意脚本：MITRE ATT&amp;CK 编号 <b>T1218.005</b>，ClickFix 等钓鱼活动常借用它。防御方则用 AppLocker、WDAC 收紧入口。</div>
+          </div>
+          <div class="tl-item last">
+            <div class="tl-year">2026</div>
+            <div class="tl-title">本机现场：它还在跑</div>
+            <div class="tl-text">这台 Windows 11 上，System32 与 SysWOW64 各有一份 mshta.exe；主文件版本 <b>11.00.26100.9949</b>。你正在看的页面就是它渲染的：没有 Electron，没有额外运行时，只有一个 <b>.hta</b> 文件。</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="statusbar">
+      <div class="sb-pane sb-status" id="statusText">就绪</div>
+      <div class="sb-pane sb-host" id="statusHost">计算机：读取中</div>
+      <div class="sb-pane sb-dpi" id="statusDpi">缩放：检测中</div>
+      <div class="sb-pane sb-mem" id="statusMem">内存：读取中</div>
+      <div class="sb-pane sb-clock" id="statusClock">--:--:--</div>
+    </div>
+
+  </div>
+</div>
+
+<script type="text/javascript">
+/* global window, document, ActiveXObject, Enumerator, Option, screen, navigator, location */
+
+var PULSE_BASE_W = 1120;
+var PULSE_BASE_H = 820;
+var PULSE_DPR = 1;
+var PULSE_VW = 1024;
+var PULSE_VH = 700;
+var PULSE_HOST = '';
+var PULSE_USER = '';
+var PULSE_STARTED = new Date();
+var pulseOwnPid = -1;
+var pulseWmiCache = null;
+var pulseMemory = null;
+var pulsePanelMeta = {
+  overview: { title: '总览' },
+  drives:   { title: '本机磁盘' },
+  devices:  { title: '设备列表' },
+  power:    { title: '系统神力' },
+  host:     { title: '宿主能力' },
+  history:  { title: 'MSHTA 历史' }
+};
+
+var pulseDevices = [];
+var pulseVisibleDevices = [];
+var pulseSelectedDevice = -1;
+var pulseDevicesLoaded = false;
+var pulsePowerLoaded = false;
+var pulseSystemInfo = {};
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+function setText(id, value) {
+  var el = byId(id);
+  if (!el) { return; }
+  if (typeof el.textContent !== 'undefined') {
+    el.textContent = value;
+  } else {
+    el.innerText = value;
+  }
+}
+
+function esc(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function errorMessage(e) {
+  return (e && e.message) ? e.message : String(e);
+}
+
+function pad2(n) {
+  return (n < 10 ? '0' : '') + n;
+}
+
+function clockParts() {
+  var d = new Date();
+  return {
+    time: pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()),
+    date: (d.getMonth() + 1) + '月' + d.getDate() + '日 · 周' + ['日', '一', '二', '三', '四', '五', '六'][d.getDay()]
+  };
+}
+
+function updateClock() {
+  setText('statusClock', clockParts().time);
+}
+
+/* ── HiDPI: mshta reports screen.deviceXDPI, while window.devicePixelRatio stays 1 ── */
+function detectDpiScale() {
+  var dx = Number(screen.deviceXDPI || 96);
+  var dy = Number(screen.deviceYDPI || 96);
+  var s = Math.max(dx, dy) / 96;
+  if (!(s > 0)) { s = 1; }
+  s = Math.round(s * 100) / 100;
+  if (s < 1) { s = 1; }
+  if (s > 4) { s = 4; }
+  return s;
+}
+
+function fitWindow() {
+  var s = PULSE_DPR;
+  var availW = Number(screen.availWidth || 1600);
+  var availH = Number(screen.availHeight || 900);
+  var w = Math.min(Math.round(PULSE_BASE_W * s), availW - 20);
+  var h = Math.min(Math.round(PULSE_BASE_H * s), availH - 20);
+  if (w < 760 * s) { w = Math.max(640, Math.min(availW, Math.round(960 * s))); }
+  if (h < 560 * s) { h = Math.max(480, Math.min(availH, Math.round(720 * s))); }
+  try {
+    window.resizeTo(w, h);
+    window.moveTo(Math.max(0, Math.floor((availW - w) / 2)), Math.max(0, Math.floor((availH - h) / 2)));
+  } catch (e) { /* sizing is best-effort */ }
+}
+
+function layoutScreen() {
+  var innerW = window.innerWidth || document.documentElement.clientWidth || 1024;
+  var innerH = window.innerHeight || document.documentElement.clientHeight || 700;
+  var s = PULSE_DPR;
+  var vw = Math.ceil(innerW / s);
+  var vh = Math.ceil(innerH / s);
+  if (vw < 760) { vw = 760; }
+  if (vh < 500) { vh = 500; }
+  PULSE_VW = vw;
+  PULSE_VH = vh;
+  var screenEl = byId('screen');
+  if (screenEl) {
+    screenEl.style.width = vw + 'px';
+    screenEl.style.height = vh + 'px';
+    var tf = 'scale(' + s + ')';
+    screenEl.style.msTransform = tf;
+    screenEl.style.transform = tf;
+  }
+}
+
+/* ── Menus ───────────────────────────────────────────────── */
+function closePopups() {
+  var ids = ['mr-file', 'mr-view', 'mr-help'];
+  var i;
+  for (i = 0; i < ids.length; i++) {
+    var root = byId(ids[i]);
+    if (root) { root.className = 'menu-root'; }
+  }
+}
+
+function toggleDrop(id) {
+  var root = byId(id);
+  var wasOpen = root && root.className.indexOf('open') !== -1;
+  closePopups();
+  if (root && !wasOpen) { root.className = 'menu-root open'; }
+}
+
+/* ── Status and tabs ─────────────────────────────────────── */
+function setStatus(message, kind) {
+  var st = byId('statusText');
+  if (st) {
+    st.className = 'sb-pane sb-status' + (kind === 'err' ? ' err' : '');
+    setText('statusText', message);
+  }
+  var as = byId('actionStatus');
+  if (as) {
+    as.className = 'action-status' + (kind === 'err' ? ' err' : '');
+    setText('actionStatus', message);
+  }
+}
+
+function setActionStatus(kind, message) {
+  setStatus(message, kind === 'err' ? 'err' : 'ok');
+}
+
+function showPanel(name) {
+  if (!pulsePanelMeta[name]) { name = 'overview'; }
+  var keys = ['overview', 'drives', 'devices', 'power', 'host', 'history'];
+  var i;
+  for (i = 0; i < keys.length; i++) {
+    var key = keys[i];
+    var tab = byId('tab-' + key);
+    var page = byId('page-' + key);
+    if (tab) { tab.className = (key === name ? 'tab active' : 'tab'); }
+    if (page) { page.className = (key === name ? 'page active' : 'page'); }
+  }
+  if (name === 'drives') { loadDrives(); }
+  if (name === 'devices' && !pulseDevicesLoaded) { loadDevices(false); }
+  if (name === 'power' && !pulsePowerLoaded) { loadPowers(false); }
+  if (name === 'host') { probeCapabilities(); }
+  if (name === 'history') { updateHistoryStats(); }
+  setStatus('当前页面：' + pulsePanelMeta[name].title);
+}
+
+/* ── Basic local info ────────────────────────────────────── */
+function scriptFilePath() {
+  var p = '';
+  try { p = decodeURI(location.pathname || ''); } catch (e) { p = ''; }
+  p = String(p).replace(/^file:\/*/i, '').replace(/^\/+/, '').replace(/\//g, '\\');
+  return p;
+}
+
+function buildAddr() {
+  var p = scriptFilePath();
+  if (!p) { p = 'Pulse.hta'; }
+  p = p.replace(/^[A-Za-z]:\\Users\\[^\\]+/i, '%USERPROFILE%');
+  setText('addrBox', p);
+}
+
+function updateOverview() {
+  var host = 'UNKNOWN-HOST';
+  var user = 'LOCAL USER';
+  var bridgeOk = false;
+
+  try {
+    var sh = new ActiveXObject('WScript.Shell');
+    host = sh.ExpandEnvironmentStrings('%COMPUTERNAME%');
+    user = sh.ExpandEnvironmentStrings('%USERNAME%');
+    bridgeOk = true;
+  } catch (e) {
+    bridgeOk = false;
+  }
+  PULSE_HOST = host;
+  PULSE_USER = user;
+
+  setText('statHost', host);
+  setText('statUser', '当前用户 · ' + user);
+  setText('statusHost', '计算机：' + host);
+  setText('heroKicker', 'MICROSOFT HTML APPLICATION HOST · EST. 1999 · HELLO, ' + String(user).toUpperCase());
+
+  var sw = screen.width;
+  var shh = screen.height;
+  setText('statScreen', sw + ' × ' + shh);
+  setText('statAvail', '可用区域 ' + screen.availWidth + ' × ' + screen.availHeight);
+
+  var mode = document.documentMode || 0;
+  setText('statEngine', mode ? 'IE ' + mode : '兼容模式');
+  setText('rtUserAgent', navigator.userAgent);
+  setText('rtMode', mode ? 'IE' + mode + ' (documentMode = ' + mode + ') · 标准文档模式' : '兼容模式 · documentMode 未知');
+  setText('histMode', mode ? 'IE' + mode : '兼容模式');
+  setText('statusDpi', '缩放 ' + Math.round(PULSE_DPR * 100) + '% · ' + Math.round(PULSE_DPR * 96) + ' DPI');
+  setText('featDpi', '按系统 DPI 缩放界面（当前 ' + Math.round(PULSE_DPR * 100) + '%）');
+  return bridgeOk;
+}
+
+function updateHistoryStats() {
+  var y = (new Date()).getFullYear();
+  setText('histYears', '1999 → ' + y);
+  setText('histAge', String(y - 1999));
+  var mode = document.documentMode || 11;
+  setText('histMode', 'IE' + mode);
+}
+
+function formatSize(bytes) {
+  if (!bytes || bytes <= 0) { return '0 GB'; }
+  var tb = 1099511627776;
+  var gb = 1073741824;
+  if (bytes >= tb) { return (bytes / tb).toFixed(2) + ' TB'; }
+  return (bytes / gb).toFixed(1) + ' GB';
+}
+
+function formatProcessMem(bytes) {
+  if (!bytes || bytes <= 0) { return '0.0 MB'; }
+  if (bytes >= 1073741824) { return (bytes / 1073741824).toFixed(2) + ' GB'; }
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+/* ── Spawn a new instance and Notepad ────────────────────── */
+function openNewWindow() {
+  try {
+    var path = scriptFilePath();
+    if (!path || !/\.hta$/i.test(path)) { throw new Error('无法确定当前 .hta 文件路径'); }
+    var sh = new ActiveXObject('WScript.Shell');
+    var exe = sh.ExpandEnvironmentStrings('%WINDIR%\\System32\\mshta.exe');
+    var cmd = '"' + exe + '" "' + path + '"';
+    sh.Run(cmd, 1, false);
+    setActionStatus('ok', '已启动新的 mshta.exe 实例 · ' + clockParts().time);
+  } catch (e) {
+    setActionStatus('err', '无法新建窗口：' + errorMessage(e));
+  }
+}
+
+function openNotepad() {
+  try {
+    var sh = new ActiveXObject('WScript.Shell');
+    sh.Run('notepad.exe', 1, false);
+    setActionStatus('ok', '已通过 WScript.Shell 启动 notepad.exe · ' + clockParts().time);
+  } catch (e) {
+    setActionStatus('err', '无法启动记事本：' + errorMessage(e));
+  }
+}
+
+function exitApp() {
+  window.close();
+}
+
+/* ── Drives (FSO) ────────────────────────────────────────── */
+var PULSE_DISK_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+  '<rect x="2" y="5" width="12" height="7" fill="#c0c0c0" stroke="#000" stroke-width="1"/>' +
+  '<rect x="3" y="6" width="10" height="2" fill="#808080"/>' +
+  '<rect x="4" y="9" width="3" height="1" fill="#008000"/>' +
+  '<rect x="11" y="9" width="1" height="1" fill="#00ff00"/>' +
+  '</svg>';
+
+function loadDrives() {
+  var list = byId('driveList');
+  if (!list) { return false; }
+  var rows = [];
+  var totalBytes = 0;
+  var freeBytes = 0;
+  var count = 0;
+  var errorText = '';
+
+  try {
+    var fso = new ActiveXObject('Scripting.FileSystemObject');
+    var drives = fso.Drives;
+    var en = new Enumerator(drives);
+    for (; !en.atEnd(); en.moveNext()) {
+      var d = en.item();
+      try {
+        if (Number(d.DriveType) === 2 && d.IsReady) {
+          var letter = String(d.DriveLetter).toUpperCase() + ':';
+          var label = '';
+          try { label = String(d.VolumeName || ''); } catch (e1) { label = ''; }
+          if (!label) { label = '本地磁盘'; }
+          var fsName = '';
+          try { fsName = String(d.FileSystem || 'Unknown'); } catch (e2) { fsName = 'Unknown'; }
+          var total = Number(d.TotalSize);
+          var free = Number(d.FreeSpace);
+          if (!(total > 0)) { continue; }
+          var used = total - free;
+          if (used < 0) { used = 0; }
+          var pct = Math.round((used / total) * 100);
+          if (pct > 100) { pct = 100; }
+          if (pct < 0) { pct = 0; }
+          totalBytes += total;
+          freeBytes += free;
+          count++;
+          rows.push({ letter: letter, label: label, fs: fsName, total: total, free: free, used: used, pct: pct });
+        }
+      } catch (e3) { /* skip not-ready drives */ }
+    }
+  } catch (e) {
+    errorText = errorMessage(e);
+  }
+
+  setText('diskCount', errorText ? '—' : String(count));
+  setText('diskTotal', errorText ? '—' : formatSize(totalBytes));
+  setText('diskFree', errorText ? '—' : formatSize(freeBytes));
+  var usedTotal = totalBytes - freeBytes;
+  var usedPct = totalBytes > 0 ? Math.round((usedTotal / totalBytes) * 100) : 0;
+  setText('diskTotalSub', errorText ? '读取失败' : '已用 ' + formatSize(usedTotal) + ' · ' + usedPct + '%');
+  setText('diskFreeSub', errorText ? '请查看错误信息' : (totalBytes > 0 ? '剩余 ' + (100 - usedPct) + '% · 本地固定磁盘合计' : '没有可用的固定磁盘'));
+  setText('driveUpdated', '更新于 ' + clockParts().time);
+
+  if (errorText) {
+    list.innerHTML = '<div class="empty">无法读取磁盘信息：' + esc(errorText) + '</div>';
+    return false;
+  }
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty">没有发现可用的固定磁盘。</div>';
+    return true;
+  }
+
+  var html = '';
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var isHigh = r.pct >= 90;
+    var lastCls = (i === rows.length - 1) ? ' last' : '';
+    html += '<div class="drive-row' + lastCls + '">';
+    html +=   '<div class="drive-head">';
+    html +=     '<span class="drive-ico">' + PULSE_DISK_ICON + '</span>';
+    html +=     '<span class="drive-letter">' + esc(r.letter) + '</span>';
+    html +=     '<span class="drive-label">' + esc(r.label) + '</span>';
+    html +=     '<span class="drive-tag">' + esc(r.fs) + '</span>';
+    html +=     '<span class="drive-tag">固定磁盘</span>';
+    html +=     '<span class="drive-pct' + (isHigh ? ' high' : '') + '">' + r.pct + '% 已用</span>';
+    html +=   '</div>';
+    html +=   '<div class="drive-bar"><div class="drive-fill' + (isHigh ? ' high' : '') + '" style="width:' + r.pct + '%"></div></div>';
+    html +=   '<div class="drive-meta">';
+    html +=     '<span class="l">已用 ' + formatSize(r.used) + ' · 可用 ' + formatSize(r.free) + '</span>';
+    html +=     '<span class="r">总计 ' + formatSize(r.total) + '</span>';
+    html +=   '</div>';
+    html += '</div>';
+  }
+  list.innerHTML = html;
+  return true;
+}
+
+/* ── WMI helpers ─────────────────────────────────────────── */
+function wmiConnect() {
+  var loc = new ActiveXObject('WbemScripting.SWbemLocator');
+  return loc.ConnectServer('.', 'root\\cimv2');
+}
+
+function wmiFirst(set) {
+  var en = new Enumerator(set);
+  if (en.atEnd()) { return null; }
+  return en.item();
+}
+
+function getWmiCached() {
+  if (pulseWmiCache) { return pulseWmiCache; }
+  pulseWmiCache = wmiConnect();
+  return pulseWmiCache;
+}
+
+function parseWmiLocalDate(value) {
+  if (!value) { return null; }
+  if (Object.prototype.toString.call(value) === '[object Date]') { return value; }
+  var s = String(value);
+  var m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(s);
+  if (!m) { return null; }
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+}
+
+function findOwnPid() {
+  if (pulseOwnPid > 0) { return pulseOwnPid; }
+  try {
+    var fullPath = scriptFilePath().toLowerCase();
+    var base = fullPath.substring(fullPath.lastIndexOf('\\') + 1);
+    if (!base) { base = 'pulse.hta'; }
+    var wmi = getWmiCached();
+    var set = wmi.ExecQuery("SELECT ProcessId, CreationDate, CommandLine FROM Win32_Process WHERE Name = 'mshta.exe'");
+    var en = new Enumerator(set);
+    var startMs = PULSE_STARTED.getTime();
+    var bestPid = -1;
+    var bestDiff = 999999999999;
+    for (; !en.atEnd(); en.moveNext()) {
+      var o = en.item();
+      var cmd = String(o.CommandLine || '').toLowerCase();
+      if (cmd.indexOf(base) === -1) { continue; }
+      var created = parseWmiLocalDate(o.CreationDate);
+      var diff = created ? Math.abs(created.getTime() - startMs) : 60000;
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestPid = Number(o.ProcessId);
+      }
+    }
+    if (bestPid > 0) {
+      pulseOwnPid = bestPid;
+      return pulseOwnPid;
+    }
+  } catch (e) { /* fall through */ }
+  return -1;
+}
+
+function oneMb(bytes) {
+  if (!bytes || bytes <= 0) { return '0.0 MB'; }
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function updateMemoryUsage() {
+  try {
+    var pid = findOwnPid();
+    if (pid <= 0) { throw new Error('无法定位当前 mshta.exe 进程'); }
+    var wmi = getWmiCached();
+    var proc = wmiFirst(wmi.ExecQuery('SELECT ProcessId, WorkingSetSize, PrivatePageCount, HandleCount, ThreadCount FROM Win32_Process WHERE ProcessId = ' + pid));
+    var perf = null;
+    try {
+      perf = wmiFirst(wmi.ExecQuery('SELECT WorkingSetPrivate, WorkingSet, PrivateBytes FROM Win32_PerfFormattedData_PerfProc_Process WHERE IDProcess = ' + pid));
+    } catch (perfErr) { perf = null; }
+
+    var totalWS = perf ? Number(perf.WorkingSet || 0) : 0;
+    if (!totalWS && proc) { totalWS = Number(proc.WorkingSetSize || 0); }
+    var privateWS = perf ? Number(perf.WorkingSetPrivate || 0) : 0;
+    var metricLabel = '专用工作集';
+    if (!privateWS) {
+      privateWS = totalWS;
+      metricLabel = '工作集';
+    }
+    if (!(totalWS > 0)) { throw new Error('进程内存计数为空'); }
+
+    pulseMemory = {
+      pid: pid,
+      privateWorkingSet: privateWS,
+      workingSet: totalWS,
+      privateBytes: perf ? Number(perf.PrivateBytes || 0) : (proc ? Number(proc.PrivatePageCount || 0) : 0),
+      handles: proc ? Number(proc.HandleCount || 0) : 0,
+      threads: proc ? Number(proc.ThreadCount || 0) : 0
+    };
+    setText('statMem', oneMb(privateWS));
+    setText('statMemSub', metricLabel + ' · 总计 ' + oneMb(totalWS));
+    setText('statusMem', '内存：' + oneMb(privateWS));
+    return true;
+  } catch (e) {
+    setText('statMem', '—');
+    setText('statMemSub', '读取失败：' + errorMessage(e));
+    setText('statusMem', '内存：—');
+    return false;
+  }
+}
+
+function regRead(shell, path) {
+  try {
+    var value = shell.RegRead(path);
+    return (value === null || typeof value === 'undefined') ? '' : String(value);
+  } catch (e) {
+    return '';
+  }
+}
+
+function dateToText(d) {
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+    pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+}
+
+function formatWmiDate(value) {
+  if (!value) { return ''; }
+  if (Object.prototype.toString.call(value) === '[object Date]') { return dateToText(value); }
+  var s = String(value);
+  var m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(s);
+  if (m) {
+    return m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5] + ':' + m[6];
+  }
+  return s;
+}
+
+/* ── Devices (WMI Win32_PnPEntity) ───────────────────────── */
+function loadDevices(showMessage) {
+  var list = byId('deviceList');
+  if (!list) { return false; }
+  var prevId = '';
+  if (pulseSelectedDevice >= 0 && pulseDevices[pulseSelectedDevice]) {
+    prevId = pulseDevices[pulseSelectedDevice].id;
+  }
+  setText('deviceUpdated', '正在枚举…');
+
+  try {
+    var wmi = wmiConnect();
+    var set = wmi.ExecQuery('SELECT Name, PNPClass, Manufacturer, Status, DeviceID, ConfigManagerErrorCode, Service FROM Win32_PnPEntity');
+    var arr = [];
+    var en = new Enumerator(set);
+    for (; !en.atEnd(); en.moveNext()) {
+      var o = en.item();
+      var status = String(o.Status || 'Unknown');
+      var errCode = Number(o.ConfigManagerErrorCode || 0);
+      arr.push({
+        name: String(o.Name || '(未命名设备)'),
+        pnpClass: String(o.PNPClass || '未知'),
+        manufacturer: String(o.Manufacturer || '—'),
+        status: status,
+        id: String(o.DeviceID || '—'),
+        errCode: errCode,
+        service: String(o.Service || '—'),
+        ok: (status.toUpperCase() === 'OK' && errCode === 0)
+      });
+    }
+    arr.sort(function (a, b) {
+      var ca = a.pnpClass.toLowerCase();
+      var cb = b.pnpClass.toLowerCase();
+      if (ca < cb) { return -1; }
+      if (ca > cb) { return 1; }
+      var na = a.name.toLowerCase();
+      var nb = b.name.toLowerCase();
+      if (na < nb) { return -1; }
+      if (na > nb) { return 1; }
+      return 0;
+    });
+
+    pulseDevices = arr;
+    pulseDevicesLoaded = true;
+    var classCount = 0;
+    var problemCount = 0;
+    var classMap = {};
+    var classNames = [];
+    var i;
+    for (i = 0; i < arr.length; i++) {
+      var cn = arr[i].pnpClass;
+      if (!classMap[cn]) { classMap[cn] = 0; classNames.push(cn); }
+      classMap[cn]++;
+      if (!arr[i].ok) { problemCount++; }
+    }
+    classNames.sort(function (a, b) {
+      var la = a.toLowerCase();
+      var lb = b.toLowerCase();
+      return la < lb ? -1 : (la > lb ? 1 : 0);
+    });
+    classCount = classNames.length;
+
+    var sel = byId('deviceClassFilter');
+    if (sel) {
+      sel.innerHTML = '<option value="">全部类别</option>';
+      for (i = 0; i < classNames.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = classNames[i];
+        opt.text = classNames[i] + ' (' + classMap[classNames[i]] + ')';
+        sel.options.add(opt);
+      }
+      sel.selectedIndex = 0;
+    }
+
+    var newSel = -1;
+    if (prevId) {
+      for (i = 0; i < arr.length; i++) {
+        if (arr[i].id === prevId) { newSel = i; break; }
+      }
+    }
+    pulseSelectedDevice = newSel;
+
+    setText('devTotal', String(arr.length));
+    setText('devClasses', String(classCount));
+    setText('devProblems', String(problemCount));
+    setText('deviceUpdated', '更新于 ' + clockParts().time);
+    pulseSystemInfo.deviceCount = arr.length;
+    pulseSystemInfo.deviceProblems = problemCount;
+    filterDevices();
+    if (showMessage) {
+      setStatus('设备列表已刷新：' + arr.length + ' 个即插即用设备 · ' + classCount + ' 个类别');
+    }
+    return true;
+  } catch (e) {
+    pulseDevicesLoaded = false;
+    pulseDevices = [];
+    pulseVisibleDevices = [];
+    pulseSelectedDevice = -1;
+    setText('devTotal', '—');
+    setText('devClasses', '—');
+    setText('devProblems', '—');
+    setText('deviceShown', '显示 — / —');
+    setText('deviceUpdated', '读取失败');
+    list.innerHTML = '<div class="empty">WMI 设备查询失败：' + esc(errorMessage(e)) + '</div>';
+    updateDeviceDetail();
+    if (showMessage) { setStatus('设备列表读取失败：' + errorMessage(e), 'err'); }
+    return false;
+  }
+}
+
+function applyDeviceFilter() {
+  filterDevices();
+}
+
+function clearDeviceFilter() {
+  var inp = byId('deviceSearch');
+  var sel = byId('deviceClassFilter');
+  if (inp) { inp.value = ''; }
+  if (sel) { sel.selectedIndex = 0; }
+  filterDevices();
+}
+
+function filterDevices() {
+  var inp = byId('deviceSearch');
+  var sel = byId('deviceClassFilter');
+  var q = inp ? String(inp.value || '').replace(/^\s+|\s+$/g, '').toLowerCase() : '';
+  var cls = sel ? String(sel.value || '') : '';
+  var vis = [];
+  var i;
+  for (i = 0; i < pulseDevices.length; i++) {
+    var d = pulseDevices[i];
+    if (cls && d.pnpClass !== cls) { continue; }
+    if (q) {
+      var hay = (d.name + ' ' + d.pnpClass + ' ' + d.manufacturer + ' ' + d.id).toLowerCase();
+      if (hay.indexOf(q) === -1) { continue; }
+    }
+    vis.push(i);
+  }
+  pulseVisibleDevices = vis;
+  var selectedStillVisible = false;
+  if (pulseSelectedDevice >= 0) {
+    for (i = 0; i < vis.length; i++) {
+      if (vis[i] === pulseSelectedDevice) { selectedStillVisible = true; break; }
+    }
+  }
+  if (!selectedStillVisible) {
+    pulseSelectedDevice = vis.length ? vis[0] : -1;
+  }
+  renderDeviceRows();
+  updateDeviceDetail();
+  setText('deviceShown', '显示 ' + vis.length + ' / ' + pulseDevices.length);
+}
+
+function renderDeviceRows() {
+  var list = byId('deviceList');
+  if (!list) { return; }
+  if (!pulseDevices.length) {
+    list.innerHTML = '<div class="empty">没有读取到即插即用设备。</div>';
+    return;
+  }
+  if (!pulseVisibleDevices.length) {
+    list.innerHTML = '<div class="empty">没有匹配的设备。<br>试试更短的关键词，或把类别改回“全部类别”。</div>';
+    return;
+  }
+  var html = '';
+  for (var k = 0; k < pulseVisibleDevices.length; k++) {
+    var idx = pulseVisibleDevices[k];
+    var d = pulseDevices[idx];
+    var okCls = d.ok ? 'ok' : 'warn';
+    var selCls = (idx === pulseSelectedDevice) ? ' sel' : '';
+    html += '<div class="dev-row' + selCls + '" id="devrow-' + idx + '" onclick="selectDevice(' + idx + ')">';
+    html +=   '<div class="dc-name"><span class="dev-led ' + okCls + '"></span>' + esc(d.name) + '</div>';
+    html +=   '<div class="dc-class">' + esc(d.pnpClass) + '</div>';
+    html +=   '<div class="dc-mfr">' + esc(d.manufacturer) + '</div>';
+    html +=   '<div class="dc-status' + (d.ok ? '' : ' warn') + '">' + esc(d.status) + '</div>';
+    html += '</div>';
+  }
+  list.innerHTML = html;
+}
+
+function selectDevice(idx) {
+  pulseSelectedDevice = idx;
+  for (var k = 0; k < pulseVisibleDevices.length; k++) {
+    var orig = pulseVisibleDevices[k];
+    var row = byId('devrow-' + orig);
+    if (row) {
+      row.className = 'dev-row' + (orig === idx ? ' sel' : '');
+    }
+  }
+  updateDeviceDetail();
+}
+
+function updateDeviceDetail() {
+  var d = (pulseSelectedDevice >= 0 && pulseDevices[pulseSelectedDevice]) ? pulseDevices[pulseSelectedDevice] : null;
+  var led = byId('devDetailLed');
+  if (!d) {
+    setText('devDetailName', '未选择设备');
+    if (led) { led.className = 'dev-led off'; }
+    setText('devDetailStatus', '请选择左侧设备');
+    setText('devDetailClass', '—');
+    setText('devDetailMfr', '—');
+    setText('devDetailErr', '—');
+    setText('devDetailService', '—');
+    setText('devDetailId', '—');
+    return;
+  }
+  setText('devDetailName', d.name);
+  if (led) { led.className = 'dev-led ' + (d.ok ? 'ok' : 'warn'); }
+  setText('devDetailStatus', d.status + (d.errCode === 0 ? ' · 正常' : ' · 错误代码 ' + d.errCode));
+  setText('devDetailClass', d.pnpClass);
+  setText('devDetailMfr', d.manufacturer);
+  setText('devDetailErr', d.errCode === 0 ? '0 · 正常' : String(d.errCode) + ' · 异常');
+  setText('devDetailService', d.service);
+  setText('devDetailId', d.id);
+}
+
+/* ── System powers (WMI + registry + clipboard + FSO) ────── */
+function updateSystemProfile() {
+  var info = pulseSystemInfo;
+  var wmiOk = true;
+  var regOk = true;
+  var wmi = null;
+  try { wmi = wmiConnect(); } catch (e0) { wmiOk = false; }
+
+  if (wmi) {
+    try {
+      var os = wmiFirst(wmi.ExecQuery('SELECT Caption, Version, BuildNumber, OSArchitecture, LastBootUpTime, TotalVisibleMemorySize, FreePhysicalMemory FROM Win32_OperatingSystem'));
+      if (os) {
+        info.os = String(os.Caption || '').replace(/^\s+|\s+$/g, '');
+        info.version = String(os.Version || '') + ' · Build ' + String(os.BuildNumber || '') + ' · ' + String(os.OSArchitecture || '');
+        info.boot = formatWmiDate(os.LastBootUpTime);
+        info.osTotalKB = Number(os.TotalVisibleMemorySize || 0);
+        info.freeKB = Number(os.FreePhysicalMemory || 0);
+      } else { wmiOk = false; }
+    } catch (e1) { wmiOk = false; }
+
+    try {
+      var cpu = wmiFirst(wmi.ExecQuery('SELECT Name FROM Win32_Processor'));
+      if (cpu) { info.cpu = String(cpu.Name || '').replace(/^\s+|\s+$/g, ''); }
+    } catch (e2) { wmiOk = false; }
+
+    try {
+      var cs = wmiFirst(wmi.ExecQuery('SELECT TotalPhysicalMemory FROM Win32_ComputerSystem'));
+      if (cs) { info.totalBytes = Number(cs.TotalPhysicalMemory || 0); }
+    } catch (e3) { wmiOk = false; }
+  }
+
+  if (!info.memory) {
+    var memBytes = info.totalBytes || (info.osTotalKB ? info.osTotalKB * 1024 : 0);
+    if (memBytes > 0) {
+      info.memory = formatSize(memBytes) + (info.freeKB ? '（可用 ' + formatSize(info.freeKB * 1024) + '）' : '');
+    }
+  }
+
+  try {
+    var reg = new ActiveXObject('WScript.Shell');
+    var base = 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\';
+    var dv = regRead(reg, base + 'DisplayVersion');
+    var cb = regRead(reg, base + 'CurrentBuild');
+    var ubr = regRead(reg, base + 'UBR');
+    var ed = regRead(reg, base + 'EditionID');
+    var parts = [];
+    if (dv) { parts.push(dv); }
+    if (cb) { parts.push('Build ' + cb + (ubr ? '.' + ubr : '')); }
+    if (ed) { parts.push(ed); }
+    info.registry = parts.join(' · ');
+    if (!info.registry) { regOk = false; }
+  } catch (e4) { regOk = false; }
+
+  setText('sysOs', info.os || '读取失败');
+  setText('sysVersion', info.version || '读取失败');
+  setText('sysRegistry', info.registry || '读取失败');
+  setText('sysCpu', info.cpu || '读取失败');
+  setText('sysMemory', info.memory || '读取失败');
+  setText('sysBoot', info.boot || '读取失败');
+  return wmiOk && regOk;
+}
+
+function loadProcesses() {
+  var wrap = byId('procWrap');
+  if (!wrap) { return false; }
+  setText('procMeta', '正在读取进程快照…');
+  try {
+    var wmi = wmiConnect();
+    var set = wmi.ExecQuery('SELECT Name, ProcessId, WorkingSetSize, ThreadCount, HandleCount, ExecutablePath FROM Win32_Process');
+    var rows = [];
+    var en = new Enumerator(set);
+    for (; !en.atEnd(); en.moveNext()) {
+      var p = en.item();
+      rows.push({
+        name: String(p.Name || '?'),
+        pid: Number(p.ProcessId || 0),
+        mem: Number(p.WorkingSetSize || 0),
+        threads: Number(p.ThreadCount || 0),
+        handles: Number(p.HandleCount || 0),
+        path: String(p.ExecutablePath || '')
+      });
+    }
+    rows.sort(function (a, b) { return b.mem - a.mem; });
+    var show = Math.min(11, rows.length);
+    var html = '<div class="pc-head">' +
+      '<div class="p-name">进程名</div>' +
+      '<div class="p-pid">PID</div>' +
+      '<div class="p-mem">工作集内存</div>' +
+      '<div class="p-thread">线程</div>' +
+      '<div class="p-handle">句柄</div>' +
+      '<div class="p-path">可执行路径</div>' +
+      '</div>';
+    for (var i = 0; i < show; i++) {
+      var r = rows[i];
+      html += '<div class="pc-row">' +
+        '<div class="p-name">' + esc(r.name) + '</div>' +
+        '<div class="p-pid">' + r.pid + '</div>' +
+        '<div class="p-mem">' + formatProcessMem(r.mem) + '</div>' +
+        '<div class="p-thread">' + r.threads + '</div>' +
+        '<div class="p-handle">' + r.handles + '</div>' +
+        '<div class="p-path">' + esc(r.path || '—') + '</div>' +
+        '</div>';
+    }
+    wrap.innerHTML = html;
+    wrap.scrollTop = 0;
+    setText('procMeta', '共 ' + rows.length + ' 个进程 · 显示内存最高的 ' + show + ' 个');
+    return true;
+  } catch (e) {
+    wrap.innerHTML = '<div class="empty">WMI 进程查询失败：' + esc(errorMessage(e)) + '</div>';
+    setText('procMeta', '读取失败');
+    return false;
+  }
+}
+
+function loadPowers(showMessage) {
+  var ok = true;
+  try { if (!updateSystemProfile()) { ok = false; } } catch (e1) { ok = false; }
+  try { if (!loadProcesses()) { ok = false; } } catch (e2) { ok = false; }
+  pulsePowerLoaded = true;
+  setText('powerUpdated', '更新于 ' + clockParts().time);
+  if (showMessage) {
+    setStatus(ok ? '系统档案与进程快照已刷新 · 全部来自本机 WMI / 注册表' : '部分系统数据读取失败；其余数据仍为最新现场结果', ok ? 'ok' : 'err');
+  }
+  return ok;
+}
+
+function buildSystemSummary() {
+  var info = pulseSystemInfo;
+  var lines = [];
+  lines.push('Pulse 98 · MSHTA 系统摘要');
+  lines.push('主机: ' + (PULSE_HOST || 'UNKNOWN') + ' / 用户: ' + (PULSE_USER || 'UNKNOWN'));
+  if (info.os) { lines.push('系统: ' + info.os + (info.version ? ' (' + info.version + ')' : '')); }
+  if (info.registry) { lines.push('注册表版本: ' + info.registry); }
+  if (info.cpu) { lines.push('处理器: ' + info.cpu); }
+  if (info.memory) { lines.push('内存: ' + info.memory); }
+  if (info.boot) { lines.push('上次启动: ' + info.boot); }
+  if (typeof info.deviceCount !== 'undefined') {
+    lines.push('PnP 设备: ' + info.deviceCount + ' 个（状态异常 ' + info.deviceProblems + ' 个）');
+  }
+  lines.push('生成时间: ' + clockParts().date + ' ' + clockParts().time);
+  return lines.join('\r\n');
+}
+
+function copySystemSummary() {
+  var el = byId('clipResult');
+  try {
+    var text = buildSystemSummary();
+    var cb = window.clipboardData || clipboardData;
+    if (!cb) { throw new Error('当前宿主未暴露 clipboardData'); }
+    cb.setData('Text', text);
+    var back = cb.getData('Text');
+    if (!back) { throw new Error('写入后无法从剪贴板读回内容'); }
+    var same = (back === text);
+    if (el) { el.className = 'lab-result ' + (same ? 'ok' : 'err'); }
+    setText('clipResult', '已写入并读回 ' + back.length + ' 个字符' + (same ? '（内容一致）' : '（内容不一致）') + ' · 首行：' + text.split('\r\n')[0]);
+    if (same) { setStatus('系统摘要已复制到剪贴板，并成功回读验证'); }
+  } catch (e) {
+    if (el) { el.className = 'lab-result err'; }
+    setText('clipResult', '剪贴板操作失败：' + errorMessage(e));
+    setStatus('剪贴板操作失败：' + errorMessage(e), 'err');
+  }
+}
+
+function pickFolderAndCount() {
+  var el = byId('folderResult');
+  try {
+    var shell = new ActiveXObject('Shell.Application');
+    var folder = shell.BrowseForFolder(0, '选择要统计的文件夹（仅统计当前层）', 0x11, 0);
+    if (!folder) {
+      if (el) { el.className = 'lab-result'; }
+      setText('folderResult', '已取消选择。');
+      return;
+    }
+    var path = String(folder.Self.Path);
+    var fso = new ActiveXObject('Scripting.FileSystemObject');
+    var f = fso.GetFolder(path);
+    var fileCount = 0;
+    var bytes = 0;
+    var ef = new Enumerator(f.Files);
+    for (; !ef.atEnd(); ef.moveNext()) {
+      fileCount++;
+      try { bytes += Number(ef.item().Size || 0); } catch (sizeErr) { /* skip locked metadata */ }
+    }
+    var subCount = 0;
+    var es = new Enumerator(f.SubFolders);
+    for (; !es.atEnd(); es.moveNext()) { subCount++; }
+    var shownPath = path.replace(/^[A-Za-z]:\\Users\\[^\\]+/i, '%USERPROFILE%');
+    if (el) {
+      el.className = 'lab-result ok';
+      el.innerHTML = '<b>' + esc(shownPath) + '</b><br>当前层：' + fileCount + ' 个文件 · ' + subCount + ' 个子文件夹 · ' + formatSize(bytes);
+    }
+    setStatus('已透视文件夹：' + shownPath);
+  } catch (e) {
+    if (el) { el.className = 'lab-result err'; }
+    setText('folderResult', '文件夹统计失败：' + errorMessage(e));
+    setStatus('文件夹统计失败：' + errorMessage(e), 'err');
+  }
+}
+
+/* ── ActiveX capability probe ────────────────────────────── */
+function probeCapability(id, progId) {
+  var row = byId('cap-' + id);
+  if (!row) { return false; }
+  var ok = false;
+  try {
+    var obj = new ActiveXObject(progId);
+    ok = (obj !== null);
+  } catch (e) {
+    ok = false;
+  }
+  var lastCls = (id === 'wmi') ? ' last' : '';
+  row.className = 'cap-row' + lastCls + (ok ? ' ok' : ' fail');
+  var divs = row.getElementsByTagName('div');
+  for (var i = 0; i < divs.length; i++) {
+    if (String(divs[i].className).indexOf('c-state') !== -1) {
+      if (typeof divs[i].textContent !== 'undefined') {
+        divs[i].textContent = (ok ? '可用' : '不可用');
+      } else {
+        divs[i].innerText = (ok ? '可用' : '不可用');
+      }
+      break;
+    }
+  }
+  return ok;
+}
+
+function probeCapabilities() {
+  var r = {
+    shell: probeCapability('shell', 'WScript.Shell'),
+    fso: probeCapability('fso', 'Scripting.FileSystemObject'),
+    shellapp: probeCapability('shellapp', 'Shell.Application'),
+    stream: probeCapability('stream', 'ADODB.Stream'),
+    xmlhttp: probeCapability('xmlhttp', 'MSXML2.XMLHTTP'),
+    wmi: probeCapability('wmi', 'WbemScripting.SWbemLocator')
+  };
+  var count = 0;
+  if (r.shell) { count++; }
+  if (r.fso) { count++; }
+  if (r.shellapp) { count++; }
+  if (r.stream) { count++; }
+  if (r.xmlhttp) { count++; }
+  if (r.wmi) { count++; }
+  setText('histActiveX', count + ' / 6 可用');
+  return count;
+}
+
+function refreshAll(showMessage) {
+  var ok = true;
+  try { updateOverview(); } catch (e1) { ok = false; }
+  try { if (!loadDrives()) { ok = false; } } catch (e2) { ok = false; }
+  try { if (!loadDevices(false)) { ok = false; } } catch (e3) { ok = false; }
+  try { if (!loadPowers(false)) { ok = false; } } catch (e4) { ok = false; }
+  try { if (probeCapabilities() < 6) { ok = false; } } catch (e5) { ok = false; }
+  try { if (!updateMemoryUsage()) { ok = false; } } catch (e6) { ok = false; }
+  updateClock();
+  if (showMessage) {
+    if (ok) {
+      setActionStatus('ok', '全部数据已刷新 · ' + clockParts().time + ' · 所有读取都来自本机。');
+    } else {
+      setActionStatus('err', '部分信息读取失败，请查看对应页面；其余数据仍为最新现场结果。');
+    }
+  }
+  return ok;
+}
+
+function initApp() {
+  PULSE_DPR = detectDpiScale();
+  fitWindow();
+  layoutScreen();
+  buildAddr();
+  updateHistoryStats();
+  updateOverview();
+  refreshAll(false);
+  setActionStatus('ok', '就绪。设备、进程、磁盘与注册表数据均在本机现场读取。');
+  updateClock();
+  window.setInterval(function () { updateClock(); }, 1000);
+  window.setInterval(function () { updateMemoryUsage(); }, 4000);
+  window.setTimeout(function () { layoutScreen(); }, 120);
+  window.setTimeout(function () { layoutScreen(); }, 500);
+}
+
+window.onload = initApp;
+window.onresize = function () { layoutScreen(); };
+</script>
+</body>
+</html>

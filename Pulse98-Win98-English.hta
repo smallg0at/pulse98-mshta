@@ -1,0 +1,1137 @@
+<html>
+<head>
+<!--
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+-->
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<title>Pulse 98 - Win98 English Edition</title>
+<style type="text/css">
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #c0c0c0;
+  color: #000000;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 12px;
+}
+form { margin: 0; }
+input, button, select, textarea { font-family: Tahoma, Arial, sans-serif; font-size: 12px; }
+table, td, th, fieldset, legend { font-size: 12px; }
+
+#app {
+  margin: 0;
+  padding: 4px 0;
+}
+
+/* Classic raised and sunken borders */
+.btn {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-width: 2px;
+  border-style: solid;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #404040;
+  border-bottom-color: #404040;
+  padding: 2px 9px;
+  cursor: hand;
+  cursor: pointer;
+}
+.btn:active {
+  border-top-color: #404040;
+  border-left-color: #404040;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  padding: 3px 8px 1px 10px;
+}
+.tab {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-width: 2px;
+  border-style: solid;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #404040;
+  border-bottom-color: #404040;
+  padding: 2px 10px;
+  margin-right: 2px;
+  cursor: hand;
+  cursor: pointer;
+}
+.tabactive {
+  background-color: #c0c0c0;
+  color: #000080;
+  font-weight: bold;
+  border-width: 2px;
+  border-style: solid;
+  border-top-color: #404040;
+  border-left-color: #404040;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  padding: 2px 10px;
+  margin-right: 2px;
+  cursor: default;
+}
+
+/* Title banner */
+.hero {
+  width: 100%;
+  background-color: #000080;
+  color: #ffffff;
+  border-width: 2px;
+  border-style: solid;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #404040;
+  border-bottom-color: #404040;
+}
+.flagcell { background-color: #000080; padding: 5px 4px 5px 8px; }
+.herotext { background-color: #000080; color: #ffffff; padding: 4px 6px 4px 2px; }
+.ht1 { font-size: 20px; font-weight: bold; line-height: 22px; }
+.ht2 { font-size: 11px; color: #d0e0ff; line-height: 15px; }
+.ht3 { font-size: 11px; font-weight: bold; color: #ffffff; line-height: 15px; }
+
+/* Bars */
+.toolbar { margin-top: 4px; }
+.tabbar { margin-top: 4px; }
+.small { font-size: 11px; }
+.dim { color: #404040; }
+.note { margin-top: 6px; font-size: 11px; color: #303030; line-height: 15px; }
+.err { color: #a00000; }
+.ok { color: #006000; }
+
+/* Page frame and pages */
+.pageframe {
+  background-color: #c0c0c0;
+  border-width: 2px;
+  border-style: solid;
+  border-top-color: #404040;
+  border-left-color: #404040;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  padding: 6px;
+}
+.page { display: none; height: 270px; overflow: auto; }
+.pageactive { display: block; }
+
+/* Group boxes and tables */
+.box {
+  border: 1px solid #808080;
+  margin: 0 0 8px 0;
+  padding: 4px 7px 7px 7px;
+}
+legend { font-weight: bold; padding: 0 3px; }
+.form td { vertical-align: top; padding: 2px 3px; }
+.label { width: 112px; font-weight: bold; color: #000000; }
+.th {
+  background-color: #c0c0c0;
+  font-weight: bold;
+  text-align: left;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  padding: 3px 5px;
+}
+.probe td { padding: 3px 5px; vertical-align: top; }
+.sunken {
+  background-color: #ffffff;
+  border-width: 2px;
+  border-style: solid;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  padding: 4px 6px;
+  color: #000000;
+}
+#ovStatus { margin-top: 5px; min-height: 28px; font-size: 11px; }
+.okcell { color: #006000; font-weight: bold; }
+.nacell { color: #a00000; font-weight: bold; }
+
+.lead { margin-bottom: 6px; color: #202020; line-height: 16px; }
+.listbox {
+  background-color: #ffffff;
+  border-width: 2px;
+  border-style: solid;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  padding: 4px 6px;
+  height: 170px;
+  overflow: auto;
+}
+.diskrow { margin-bottom: 2px; }
+.barbg {
+  background-color: #ffffff;
+  border: 1px solid #808080;
+  margin: 2px 0;
+}
+.histitem { margin: 0 0 8px 0; line-height: 17px; }
+.histyear { font-weight: bold; color: #000080; }
+
+/* Status bar */
+.statusbar { margin-top: 4px; }
+.statuscell {
+  height: 17px;
+  padding: 2px 4px;
+  font-size: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  border-width: 1px;
+  border-style: solid;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+</style>
+</head>
+<body onload="init()">
+
+<div id="app">
+
+  <table class="hero" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+      <td width="42" valign="middle" align="center" class="flagcell">
+        <table cellspacing="1" cellpadding="0" border="0">
+          <tr><td width="12" height="11" bgcolor="#ff0000"></td><td width="12" height="11" bgcolor="#00a000"></td></tr>
+          <tr><td width="12" height="11" bgcolor="#0066cc"></td><td width="12" height="11" bgcolor="#ffcc00"></td></tr>
+        </table>
+      </td>
+      <td valign="middle" class="herotext">
+        <div class="ht1">Pulse 98</div>
+        <div class="ht2">MSHTA Compatibility Build - Win98 English Edition</div>
+      </td>
+      <td align="right" valign="middle" class="herotext">
+        <div id="heroMem" class="ht3">RAM: reading...</div>
+        <div id="heroMemSub" class="ht2">&nbsp;</div>
+      </td>
+    </tr>
+  </table>
+
+  <table class="toolbar" width="100%" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+      <td>
+        <input type="button" value="Refresh" class="btn" onclick="refreshAll()">
+        <input type="button" value="New Window" class="btn" onclick="openNewWindow()">
+        <input type="button" value="Notepad" class="btn" onclick="openNotepad()">
+        <input type="button" value="Clipboard" class="btn" onclick="clipboardTest()">
+      </td>
+    </tr>
+  </table>
+
+  <table class="tabbar" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+      <td><input id="tab-overview" type="button" value="Overview" class="tabactive" onclick="showPanel('overview')"></td>
+      <td><input id="tab-disks" type="button" value="Disk Drives" class="tab" onclick="showPanel('disks')"></td>
+      <td><input id="tab-probes" type="button" value="COM Probes" class="tab" onclick="showPanel('probes')"></td>
+      <td><input id="tab-history" type="button" value="History" class="tab" onclick="showPanel('history')"></td>
+    </tr>
+  </table>
+
+  <div class="pageframe">
+
+    <div id="panel-overview" class="page pageactive">
+      <fieldset class="box">
+        <legend>Memory usage (live)</legend>
+        <table width="100%" cellspacing="0" cellpadding="0" border="0" class="form">
+          <tr>
+            <td class="label">Physical RAM</td><td id="memPhys" colspan="3">reading...</td>
+          </tr>
+          <tr>
+            <td class="label">Memory load</td><td id="memLoad" colspan="3">reading...</td>
+          </tr>
+          <tr>
+            <td class="label">Page file / swap</td><td id="memPage" colspan="3">reading...</td>
+          </tr>
+          <tr>
+            <td class="label">mshta process</td><td id="memProc" colspan="3">reading...</td>
+          </tr>
+        </table>
+        <table width="100%" cellspacing="0" cellpadding="0" border="0" class="barbg"><tr><td>
+          <table id="memBar" width="1%" cellspacing="0" cellpadding="0" border="0"><tr><td id="memBarCell" bgcolor="#008000" height="10"></td></tr></table>
+        </td></tr></table>
+        <div id="memNote" class="small dim">Native MEMINFO.EXE probe, refreshed every 2 s.</div>
+      </fieldset>
+
+      <fieldset class="box">
+        <legend>This machine</legend>
+        <table width="100%" cellspacing="0" cellpadding="0" border="0" class="form">
+          <tr>
+            <td class="label">Host name</td><td id="vHost">reading...</td>
+            <td width="110" class="label">User name</td><td id="vUser">reading...</td>
+          </tr>
+          <tr>
+            <td class="label">Operating system</td><td id="vOs" colspan="3">reading...</td>
+          </tr>
+          <tr>
+            <td class="label">Browser engine</td><td id="vEngine" colspan="3">reading...</td>
+          </tr>
+          <tr>
+            <td class="label">User agent</td><td id="vUA" colspan="3">reading...</td>
+          </tr>
+          <tr>
+            <td class="label">Screen / colors</td><td id="vScreen">reading...</td>
+            <td class="label">clipboardData</td><td id="vClip">reading...</td>
+          </tr>
+          <tr>
+            <td class="label">Windows folder</td><td id="vWinDir">reading...</td>
+            <td class="label">Temp folder</td><td id="vTemp" class="small">reading...</td>
+          </tr>
+        </table>
+      </fieldset>
+
+      <fieldset class="box">
+        <legend>No-sandbox quick actions</legend>
+        <table width="100%" cellspacing="0" cellpadding="0" border="0">
+          <tr>
+            <td>
+              <input type="button" value="Refresh Info" class="btn" onclick="refreshAll()">
+              <input type="button" value="New Window" class="btn" onclick="openNewWindow()">
+              <input type="button" value="Start Notepad" class="btn" onclick="openNotepad()">
+              <input type="button" value="Clipboard Test" class="btn" onclick="clipboardTest()">
+            </td>
+          </tr>
+          <tr><td><div id="ovStatus" class="sunken">Initializing...</div></td></tr>
+        </table>
+        <div class="note">This build reads registry values, environment variables and drive space through ActiveX. Missing objects are caught and reported as N/A - they do not stop the app.</div>
+      </fieldset>
+
+      <div class="note">Target: Windows 98 SE + Internet Explorer 5 + mshta.exe. Also runs, with a plain look, on later Windows versions.</div>
+    </div>
+
+    <div id="panel-disks" class="page">
+      <div class="lead">Ready fixed and removable drives from Scripting.FileSystemObject. The floppy A: appears only while a disk is inserted and ready.</div>
+      <div id="diskSummary" class="small dim" style="margin-bottom:4px;">Reading drives...</div>
+      <div id="diskList" class="listbox">Reading drives...</div>
+      <div class="note">Drive size is read live from FSO. No WMI, no disk tools, no background service.</div>
+    </div>
+
+    <div id="panel-probes" class="page">
+      <div class="lead">Each ActiveX object below is created inside try/catch. "N/A" means the component is not installed, not registered or blocked on this machine.</div>
+      <table width="100%" cellspacing="0" cellpadding="0" border="0" class="probe">
+        <tr>
+          <td class="th" width="31%">ProgID</td>
+          <td class="th">Used for</td>
+          <td class="th" width="14%">Result</td>
+        </tr>
+        <tr>
+          <td><b>WScript.Shell</b></td><td>Environment variables, launching programs, reading registry</td><td id="res-shell">testing...</td>
+        </tr>
+        <tr>
+          <td><b>Scripting.FileSystemObject</b></td><td>Files, folders and drive space</td><td id="res-fso">testing...</td>
+        </tr>
+        <tr>
+          <td><b>Shell.Application</b></td><td>Windows shell integration and folder dialogs</td><td id="res-shellapp">testing...</td>
+        </tr>
+        <tr>
+          <td><b>ADODB.Stream</b></td><td>Text and binary data streams (MDAC)</td><td id="res-stream">testing...</td>
+        </tr>
+        <tr>
+          <td><b>MSXML2.XMLHTTP</b></td><td>HTTP requests (not used automatically)</td><td id="res-xmlhttp">testing...</td>
+        </tr>
+        <tr>
+          <td><b>Microsoft.XMLHTTP</b></td><td>Legacy MSXML HTTP request object (IE5 / Win98 era)</td><td id="res-xmlhttpold">testing...</td>
+        </tr>
+        <tr>
+          <td><b>WbemScripting.SWbemLocator</b></td><td>WMI access (expected to be absent on clean Win98 SE)</td><td id="res-wmi">testing...</td>
+        </tr>
+      </table>
+      <div style="margin-top:7px;"><div id="probeStatus" class="sunken">Waiting for probe...</div></div>
+      <div class="note">Only object creation is tested here. This edition does not issue WMI queries, which keeps the test focused on whether IE5 / mshta.exe can parse and run the page.</div>
+    </div>
+
+    <div id="panel-history" class="page">
+      <fieldset class="box">
+        <legend>MSHTA in one screen</legend>
+        <div class="histitem"><span class="histyear">1999</span> - HTML Application appears with Internet Explorer 5 and Windows 98 SE. HTML, CSS, JScript and VBScript become a full-trust desktop app launched by mshta.exe.</div>
+        <div class="histitem"><span class="histyear">2000-2003</span> - Windows 2000 and XP keep mshta.exe. The HTA:APPLICATION element tunes the window frame, caption and icon. ActiveX and FSO do the real work.</div>
+        <div class="histitem"><span class="histyear">2006-2015</span> - IE7, IE8 and IE11 tighten the browser sandbox, UAC arrives, yet HTA keeps its full-trust model. It becomes a favorite living-off-the-land binary.</div>
+        <div class="histitem"><span class="histyear">2022</span> - The IE11 desktop application retires on June 15, but mshta.exe and the MSHTML engine stay in Windows 10 and 11.</div>
+        <div class="histitem"><span class="histyear">Now</span> - This English compatibility build strips out UTF-8, SVG, CSS3, X-UA-Compatible and WMI queries. Revision 4 adds a 4.6 KB native MEMINFO.EXE probe so live RAM usage appears without TaskInfo or WMI.</div>
+      </fieldset>
+      <div class="note">Pulse 98 is a local demo. HTA runs with the current user's privileges - only open .hta files you trust.</div>
+    </div>
+
+  </div>
+
+  <table class="statusbar" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#c0c0c0">
+    <tr>
+      <td width="38%" id="statusMsg" class="statuscell">Ready</td>
+      <td width="20%" id="statusHost" class="statuscell">Host: --</td>
+      <td width="28%" id="statusBrowser" class="statuscell">Engine: --</td>
+      <td width="14%" id="statusClock" class="statuscell" align="center">--:--:--</td>
+    </tr>
+  </table>
+
+</div>
+
+<script type="text/javascript">
+var pulsePanel = "overview";
+var pulseShell = null;
+var pulseNetwork = null;
+var pulseInfo = {};
+var pulsePanelNames = ["overview", "disks", "probes", "history"];
+var pulseProbeIds = ["shell", "fso", "shellapp", "stream", "xmlhttp", "xmlhttpold", "wmi"];
+var pulseProbeProgIds = ["WScript.Shell", "Scripting.FileSystemObject", "Shell.Application", "ADODB.Stream", "MSXML2.XMLHTTP", "Microsoft.XMLHTTP", "WbemScripting.SWbemLocator"];
+var pulseProbeOk = 0;
+var pulseMemBusy = false;
+var pulseMemText = "";
+var pulseMemFile = "P" + Math.floor(Math.random() * 1000000000) + ".TMP";
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function pad2(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+
+function safeAscii(value) {
+  var s = String(value);
+  var out = "";
+  var i, c, ch;
+  for (i = 0; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    ch = s.charAt(i);
+    if (c == 13 || c == 10) {
+      out += " ";
+    } else if (c >= 32 && c <= 126) {
+      out += ch;
+    } else {
+      out += "?";
+    }
+  }
+  return out;
+}
+
+function esc(value) {
+  var s = safeAscii(value);
+  s = s.replace(/&/g, "&amp;");
+  s = s.replace(/</g, "&lt;");
+  s = s.replace(/>/g, "&gt;");
+  s = s.replace(/"/g, "&quot;");
+  return s;
+}
+
+function setText(id, value) {
+  var el = $(id);
+  if (el) {
+    el.innerHTML = esc(value);
+  }
+}
+
+function setHtml(id, html) {
+  var el = $(id);
+  if (el) {
+    el.innerHTML = html;
+  }
+}
+
+function pulseOnError(msg, url, line) {
+  try {
+    var el = $("statusMsg");
+    if (el) {
+      el.innerHTML = esc("Script error: " + msg + " (line " + line + ")");
+      el.style.color = "#a00000";
+    }
+  } catch (e) {}
+  return true;
+}
+window.onerror = pulseOnError;
+
+function notify(msg, isError) {
+  var color = isError ? "#a00000" : "#000000";
+  var el = $("statusMsg");
+  if (el) {
+    el.innerHTML = esc(msg);
+    el.style.color = color;
+  }
+  el = $("ovStatus");
+  if (el) {
+    el.innerHTML = esc(msg);
+    el.style.color = color;
+  }
+}
+
+function clockParts() {
+  var d = new Date();
+  return {
+    time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds())
+  };
+}
+
+function updateClock() {
+  setText("statusClock", clockParts().time);
+}
+
+function tick() {
+  updateClock();
+}
+
+function regRead(path) {
+  if (!pulseShell) {
+    return "";
+  }
+  try {
+    var value = pulseShell.RegRead(path);
+    if (value === null || typeof value == "undefined") {
+      return "";
+    }
+    return String(value);
+  } catch (e) {
+    return "";
+  }
+}
+
+function readOsText() {
+  var name = "";
+  var version = "";
+  if (pulseShell) {
+    name = regRead("HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ProductName");
+    version = regRead("HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\VersionNumber");
+    if (!version) {
+      version = regRead("HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Version");
+    }
+    if (!name && version) {
+      name = "Windows";
+    }
+  }
+  if (!name) {
+    name = String(navigator.appName);
+  }
+  if (version) {
+    return name + " " + version;
+  }
+  return name;
+}
+
+function browserText() {
+  var ua = String(navigator.userAgent || "");
+  var re = /MSIE [0-9.]+/;
+  var m = re.exec(ua);
+  if (m) {
+    return m[0] + " / MSHTML";
+  }
+  return String(navigator.appName) + " / MSHTML";
+}
+
+function envOrBlank(name) {
+  if (!pulseShell) {
+    return "";
+  }
+  try {
+    var value = String(pulseShell.ExpandEnvironmentStrings("%" + name + "%"));
+    if (value && value != "%" + name + "%") {
+      return value;
+    }
+  } catch (e) {}
+  return "";
+}
+
+function isBadEnv(value, name) {
+  if (!value) {
+    return true;
+  }
+  if (value == "%" + name + "%") {
+    return true;
+  }
+  return (value.charAt(0) == "%" && value.charAt(value.length - 1) == "%");
+}
+
+function updateOverview() {
+  var netHost = "";
+  var netUser = "";
+  var netDomain = "";
+  var i, val;
+
+  if (pulseNetwork) {
+    try { netHost = String(pulseNetwork.ComputerName); } catch (n1) {}
+    try { netUser = String(pulseNetwork.UserName); } catch (n2) {}
+    try { netDomain = String(pulseNetwork.UserDomain); } catch (n3) {}
+  }
+
+  var host = envOrBlank("COMPUTERNAME");
+  var user = envOrBlank("USERNAME");
+  var domain = envOrBlank("USERDOMAIN");
+  var windir = envOrBlank("WINDIR");
+  var tempdir = envOrBlank("TEMP");
+
+  if (isBadEnv(host, "COMPUTERNAME")) {
+    host = netHost;
+    if (!host) {
+      host = regRead("HKLM\\System\\CurrentControlSet\\Control\\ComputerName\\ComputerName\\ComputerName");
+    }
+    if (!host) {
+      host = regRead("HKLM\\System\\CurrentControlSet\\Services\\VxD\\VNETSUP\\ComputerName");
+    }
+    if (!host) {
+      host = "?";
+    }
+  }
+
+  if (isBadEnv(user, "USERNAME")) {
+    user = netUser;
+    if (!user) {
+      user = regRead("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Logon User Name");
+    }
+    if (!user) {
+      user = "?";
+    }
+  }
+
+  if (isBadEnv(domain, "USERDOMAIN")) {
+    domain = netDomain;
+    if (!domain) {
+      domain = regRead("HKLM\\System\\CurrentControlSet\\Services\\VxD\\VNETSUP\\Workgroup");
+    }
+  }
+  if (isBadEnv(windir, "WINDIR")) {
+    windir = "?";
+  }
+  if (isBadEnv(tempdir, "TEMP")) {
+    tempdir = "?";
+  }
+
+  var osText = readOsText();
+  var engine = browserText();
+  var ua = String(navigator.userAgent || "unknown");
+
+  pulseInfo = {
+    host: host,
+    user: user,
+    domain: domain,
+    os: osText,
+    engine: engine,
+    ua: ua
+  };
+
+  setText("vHost", host);
+  setText("vUser", user + (domain && domain != "?" ? " @ " + domain : ""));
+  setText("vOs", osText);
+  setText("vEngine", engine);
+  setText("vUA", ua);
+  setText("vScreen", screen.width + " x " + screen.height + " / " + screen.colorDepth + "-bit");
+  setText("vClip", (typeof window.clipboardData != "undefined") ? "available" : "not exposed");
+  setText("vWinDir", windir);
+  setText("vTemp", tempdir);
+
+  setText("statusHost", "Host: " + host);
+  setText("statusBrowser", "Engine: " + engine);
+}
+
+function fmtSize(bytes) {
+  if (!bytes || bytes <= 0) {
+    return "0 MB";
+  }
+  var kb = bytes / 1024;
+  var mb = kb / 1024;
+  var gb = mb / 1024;
+  if (gb >= 1) {
+    return (Math.round(gb * 10) / 10) + " GB";
+  }
+  if (mb >= 1) {
+    return (Math.round(mb * 10) / 10) + " MB";
+  }
+  return Math.round(kb) + " KB";
+}
+
+function fmtKB(kb) {
+  var v = Number(kb);
+  if (!(v >= 0)) {
+    return "?";
+  }
+  if (v >= 1048576) {
+    return (Math.round(v / 104857.6) / 10) + " GB";
+  }
+  if (v >= 1024) {
+    return (Math.round(v / 102.4) / 10) + " MB";
+  }
+  return Math.round(v) + " KB";
+}
+
+function parseKv(text) {
+  var map = {};
+  var lines = String(text).split(/\r?\n/);
+  var i, line, pos;
+  for (i = 0; i < lines.length; i++) {
+    line = lines[i];
+    pos = line.indexOf("=");
+    if (pos > 0) {
+      map[line.substring(0, pos)] = line.substring(pos + 1);
+    }
+  }
+  return map;
+}
+
+function memoryUnavailable(reason) {
+  pulseMemText = "";
+  setText("heroMem", "RAM: N/A");
+  setText("heroMemSub", "MEMINFO unavailable");
+  setText("memPhys", "N/A - " + reason);
+  setText("memLoad", "N/A");
+  setText("memPage", "N/A");
+  setText("memProc", "N/A");
+  setText("memNote", "Memory probe: " + reason + ".");
+  try {
+    var bar = $("memBar");
+    if (bar) { bar.width = "1%"; }
+    var cell = $("memBarCell");
+    if (cell) { cell.bgColor = "#808080"; }
+  } catch (e0) {}
+}
+
+function refreshMemory() {
+  if (pulseMemBusy) {
+    return;
+  }
+  if (!pulseShell) {
+    memoryUnavailable("WScript.Shell unavailable");
+    return;
+  }
+  var fso = null;
+  var helper = "";
+  var outFile = "";
+  var tempDir = "";
+  var base = "";
+  pulseMemBusy = true;
+  try {
+    try {
+      fso = new ActiveXObject("Scripting.FileSystemObject");
+    } catch (f1) {
+      pulseMemBusy = false;
+      memoryUnavailable("FileSystemObject unavailable");
+      return;
+    }
+    var script = scriptFilePath();
+    if (!script) {
+      pulseMemBusy = false;
+      memoryUnavailable("cannot locate the HTA path");
+      return;
+    }
+    base = fso.GetParentFolderName(script);
+    helper = base + "\\MEMINFO.EXE";
+    if (!fso.FileExists(helper)) {
+      var devHelper = base + "\\win98-helper\\MEMINFO.EXE";
+      if (fso.FileExists(devHelper)) {
+        helper = devHelper;
+      }
+    }
+    if (!fso.FileExists(helper)) {
+      pulseMemBusy = false;
+      memoryUnavailable("MEMINFO.EXE not found beside the HTA");
+      return;
+    }
+    tempDir = envOrBlank("TEMP");
+    if (isBadEnv(tempDir, "TEMP")) {
+      tempDir = "C:\\WINDOWS\\TEMP";
+    }
+    outFile = tempDir + "\\" + pulseMemFile;
+    try {
+      if (fso.FileExists(outFile)) {
+        fso.DeleteFile(outFile, true);
+      }
+    } catch (f2) {}
+    pulseShell.Run('"' + helper + '" "' + outFile + '"', 0, true);
+    if (!fso.FileExists(outFile)) {
+      pulseMemBusy = false;
+      memoryUnavailable("MEMINFO.EXE produced no report");
+      return;
+    }
+    var f = fso.OpenTextFile(outFile, 1, false);
+    var text = f.ReadAll();
+    f.Close();
+    try { fso.DeleteFile(outFile, true); } catch (f4) {}
+    var m = parseKv(text);
+    if (m.ok != "1") {
+      pulseMemBusy = false;
+      memoryUnavailable("MEMINFO.EXE report is invalid");
+      return;
+    }
+    var physTotal = Number(m.phys_total_kb);
+    var physAvail = Number(m.phys_avail_kb);
+    if (!(physTotal > 0)) {
+      pulseMemBusy = false;
+      memoryUnavailable("no physical memory data");
+      return;
+    }
+    var physUsed = physTotal - physAvail;
+    if (physUsed < 0) {
+      physUsed = 0;
+    }
+    var load = Number(m.mem_load);
+    if (!(load >= 0) || load > 100) {
+      load = Math.round((physUsed / physTotal) * 100);
+    }
+    var pageTotal = Number(m.page_total_kb);
+    var pageAvail = Number(m.page_avail_kb);
+    var pageUsed = pageTotal - pageAvail;
+    if (pageUsed < 0) {
+      pageUsed = 0;
+    }
+
+    setText("heroMem", "RAM: " + load + "% used");
+    setText("heroMemSub", fmtKB(physUsed) + " / " + fmtKB(physTotal));
+    setText("memPhys", fmtKB(physUsed) + " used, " + fmtKB(physAvail) + " free, " + fmtKB(physTotal) + " total");
+    setText("memLoad", load + "% memory load");
+    if (pageTotal > 0) {
+      setText("memPage", fmtKB(pageUsed) + " used, " + fmtKB(pageAvail) + " free, " + fmtKB(pageTotal) + " total");
+    } else {
+      setText("memPage", "not reported");
+    }
+
+    var procText = "";
+    if (m.proc_available == "1") {
+      procText = "mshta.exe pid " + m.proc_pid + ": working set " + fmtKB(m.proc_ws_kb) + " (peak " + fmtKB(m.proc_peak_ws_kb) + "), private " + fmtKB(m.proc_private_kb) + " (peak " + fmtKB(m.proc_peak_private_kb) + ")";
+      setText("memProc", procText);
+      setText("memNote", "Native MEMINFO.EXE probe (version " + m.version + "), refreshed every 2 s. Process data via PSAPI.");
+    } else {
+      setText("memProc", "N/A - PSAPI working-set API is not available (expected on stock Win98 SE)");
+      setText("memNote", "Native MEMINFO.EXE probe (version " + m.version + "), refreshed every 2 s. System RAM is live; per-process working set needs PSAPI on Win98.");
+    }
+    pulseMemText = fmtKB(physUsed) + " / " + fmtKB(physTotal) + " RAM used (" + load + "%)";
+    if (procText) {
+      pulseMemText += "; " + procText;
+    }
+
+    var barW = load;
+    if (barW < 1) { barW = 1; }
+    if (barW > 100) { barW = 100; }
+    var barColor = (load >= 90) ? "#a00000" : ((load >= 75) ? "#c07000" : "#008000");
+    try {
+      var bar = $("memBar");
+      if (bar) { bar.width = barW + "%"; }
+      var cell = $("memBarCell");
+      if (cell) { cell.bgColor = barColor; }
+    } catch (f3) {}
+  } catch (e) {
+    memoryUnavailable("probe error: " + (e.message || e));
+  }
+  pulseMemBusy = false;
+}
+
+function loadDisks() {
+  var list = $("diskList");
+  if (!list) {
+    return;
+  }
+  var html = "";
+  var count = 0;
+  var fso = null;
+
+  try {
+    fso = new ActiveXObject("Scripting.FileSystemObject");
+  } catch (fe) {
+    setText("diskSummary", "FSO unavailable");
+    list.innerHTML = '<div class="err">Could not create Scripting.FileSystemObject.</div>';
+    return;
+  }
+
+  try {
+    var drives = fso.Drives;
+    var en = new Enumerator(drives);
+    for (; !en.atEnd(); en.moveNext()) {
+      var d = en.item();
+      try {
+        var dt = Number(d.DriveType);
+        if ((dt == 1 || dt == 2) && d.IsReady) {
+          var letter = String(d.DriveLetter).toUpperCase();
+          var label = "";
+          try { label = safeAscii(String(d.VolumeName)); } catch (x1) {}
+          if (label.indexOf("?") >= 0) { label = ""; }
+          var fsName = "";
+          try { fsName = String(d.FileSystem); } catch (x2) {}
+          var total = Number(d.TotalSize);
+          var free = Number(d.FreeSpace);
+          if (!(total > 0)) {
+            continue;
+          }
+          var used = total - free;
+          if (used < 0) {
+            used = 0;
+          }
+          var pct = Math.round((used / total) * 100);
+          if (pct < 0) { pct = 0; }
+          if (pct > 100) { pct = 100; }
+          var color = (pct >= 90) ? "#a00000" : "#008000";
+          var barW = pct;
+          if (barW < 1) { barW = 1; }
+          if (barW > 100) { barW = 100; }
+          if (!label) { label = "Local disk"; }
+          if (!fsName) { fsName = "?"; }
+
+          html += '<table width="100%" cellspacing="0" cellpadding="3" border="0" class="diskrow"><tr>';
+          html += '<td width="44" valign="top"><b>' + esc(letter + ":") + '</b></td>';
+          html += '<td valign="top"><b>' + esc(label) + '</b> <span class="dim">(' + esc(fsName) + ')</span>';
+          html += '<br><table width="100%" cellspacing="0" cellpadding="0" border="0" class="barbg"><tr><td>';
+          html += '<table width="' + barW + '%" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="' + color + '" height="10"></td></tr></table>';
+          html += '</td></tr></table>';
+          html += '<span class="small">' + pct + '% used - ' + esc(fmtSize(used)) + ' used, ' + esc(fmtSize(free)) + ' free, ' + esc(fmtSize(total)) + ' total</span>';
+          html += '</td></tr></table>';
+          count++;
+        }
+      } catch (de) {}
+    }
+  } catch (fe2) {
+    html = '<div class="err">FSO drive enumeration failed: ' + esc(fe2.message || fe2) + '</div>';
+  }
+
+  if (!html) {
+    html = '<div class="note" style="padding:18px 6px;">No ready fixed or removable drives found.</div>';
+  }
+  list.innerHTML = html;
+  setText("diskSummary", count + " ready drive(s) found by Scripting.FileSystemObject");
+}
+
+function setProbeResult(id, ok) {
+  var el = $("res-" + id);
+  if (!el) {
+    return;
+  }
+  if (ok) {
+    el.className = "okcell";
+    el.innerHTML = "OK";
+  } else {
+    el.className = "nacell";
+    el.innerHTML = "N/A";
+  }
+}
+
+function probeCapabilities() {
+  var count = 0;
+  var i, ok, obj;
+  for (i = 0; i < pulseProbeIds.length; i++) {
+    ok = false;
+    try {
+      obj = new ActiveXObject(pulseProbeProgIds[i]);
+      if (obj !== null && typeof obj != "undefined") {
+        ok = true;
+      }
+    } catch (e) {
+      ok = false;
+    }
+    setProbeResult(pulseProbeIds[i], ok);
+    if (ok) {
+      count++;
+    }
+  }
+  pulseProbeOk = count;
+  setText("probeStatus", count + " of " + pulseProbeIds.length + " ActiveX components created successfully on this machine.");
+}
+
+function buildSummary() {
+  var lines = "";
+  lines += "Pulse 98 - Win98 English Edition - system summary\r\n";
+  lines += "Host: " + pulseInfo.host + "\r\n";
+  lines += "User: " + pulseInfo.user + "\r\n";
+  lines += "OS: " + pulseInfo.os + "\r\n";
+  lines += "Engine: " + pulseInfo.engine + "\r\n";
+  lines += "ActiveX probes OK: " + pulseProbeOk + " / " + pulseProbeIds.length + "\r\n";
+  if (pulseMemText) {
+    lines += "Memory: " + pulseMemText + "\r\n";
+  }
+  lines += "Local time: " + clockParts().time + "\r\n";
+  return lines;
+}
+
+function clipboardTest() {
+  try {
+    var cb = window.clipboardData;
+    if (!cb) {
+      throw new Error("clipboardData object is not exposed");
+    }
+    var text = buildSummary();
+    cb.setData("Text", text);
+    var back = String(cb.getData("Text"));
+    if (!back) {
+      throw new Error("clipboard is empty after writing");
+    }
+    var same = (back == text);
+    notify("Clipboard write/read OK - " + back.length + " chars read" + (same ? " (content matches)." : " (content differs)."), !same);
+  } catch (e) {
+    notify("Clipboard test failed: " + (e.message || e), true);
+  }
+}
+
+function scriptFilePath() {
+  var rawPath = String(location.pathname || "");
+  var p = rawPath;
+  try {
+    if (typeof decodeURI == "function") {
+      p = decodeURI(rawPath);
+    } else {
+      p = unescape(rawPath);
+    }
+  } catch (e) {
+    p = unescape(rawPath);
+  }
+  p = p.replace(/^file:\/*/i, "");
+  p = p.replace(/^[\/\\]+([A-Za-z]:)/, "$1");
+  p = p.replace(/\//g, "\\");
+  return p;
+}
+
+function openNewWindow() {
+  try {
+    if (!pulseShell) {
+      throw new Error("WScript.Shell is not available");
+    }
+    var path = scriptFilePath();
+    if (!path) {
+      throw new Error("cannot determine the current .hta path");
+    }
+    var cmd = 'mshta.exe "' + path + '"';
+    pulseShell.Run(cmd, 1, false);
+    notify("New mshta.exe window requested: " + path, false);
+  } catch (e) {
+    notify("New window failed: " + (e.message || e), true);
+  }
+}
+
+function openNotepad() {
+  try {
+    if (!pulseShell) {
+      throw new Error("WScript.Shell is not available");
+    }
+    pulseShell.Run("notepad.exe", 1, false);
+    notify("Notepad was started by WScript.Shell.", false);
+  } catch (e) {
+    notify("Notepad failed: " + (e.message || e), true);
+  }
+}
+
+function exitApp() {
+  window.close();
+}
+
+function showPanel(name) {
+  var i, key, tab, panel;
+  for (i = 0; i < pulsePanelNames.length; i++) {
+    key = pulsePanelNames[i];
+    tab = $("tab-" + key);
+    panel = $("panel-" + key);
+    if (tab) {
+      tab.className = (key == name) ? "tabactive" : "tab";
+    }
+    if (panel) {
+      panel.className = (key == name) ? "page pageactive" : "page";
+    }
+  }
+  pulsePanel = name;
+  if (name == "overview") {
+    notify("Ready.", false);
+  } else if (name == "disks") {
+    notify("View: Disk Drives", false);
+  } else if (name == "probes") {
+    notify("View: COM Probes", false);
+  } else {
+    notify("View: History", false);
+  }
+}
+
+function refreshAll() {
+  try {
+    updateOverview();
+    refreshMemory();
+    loadDisks();
+    probeCapabilities();
+    updateClock();
+    notify("Ready. Local data refreshed.", false);
+  } catch (e) {
+    notify("Refresh error: " + (e.message || e), true);
+  }
+}
+
+function fitLayout(outerH) {
+  var h = 221;
+  try {
+    if (outerH) {
+      h = Number(outerH) - 225;
+    }
+  } catch (e0) {}
+  if (!(h > 0)) {
+    h = 221;
+  }
+  if (h > 430) {
+    h = 430;
+  }
+  if (h < 150) {
+    h = 150;
+  }
+
+  var i, el;
+  for (i = 0; i < pulsePanelNames.length; i++) {
+    el = $("panel-" + pulsePanelNames[i]);
+    if (el) {
+      el.style.height = h + "px";
+    }
+  }
+  el = $("diskList");
+  if (el) {
+    el.style.height = Math.max(90, h - 78) + "px";
+  }
+}
+
+function init() {
+  var uiScale = 1;
+  try {
+    if (typeof screen.deviceXDPI != "undefined" && screen.deviceXDPI > 96) {
+      uiScale = screen.deviceXDPI / 96;
+    }
+  } catch (eScale) {
+    uiScale = 1;
+  }
+
+  var availW = Number(screen.availWidth || screen.width || 800);
+  var fullH = Number(screen.height || 600);
+  var availH = Number(screen.availHeight || fullH);
+  if (!(availW > 0)) {
+    availW = Number(screen.width || 800);
+  }
+  if (!(availH > 0)) {
+    availH = fullH;
+  }
+  if (availH > fullH - 16) {
+    availH = fullH - 34;
+  }
+
+  var targetW = Math.round(800 * uiScale);
+  if (targetW > availW) {
+    targetW = availW;
+  }
+  var targetH = Math.round(600 * uiScale);
+  if (targetH > availH) {
+    targetH = availH;
+  }
+
+  try {
+    window.resizeTo(targetW, targetH);
+    window.moveTo(Math.max(0, Math.round((availW - targetW) / 2)), Math.max(0, Math.round((availH - targetH) / 2)));
+  } catch (e) {}
+
+  try {
+    pulseShell = new ActiveXObject("WScript.Shell");
+  } catch (e2) {
+    pulseShell = null;
+  }
+
+  try {
+    pulseNetwork = new ActiveXObject("WScript.Network");
+  } catch (eNet) {
+    pulseNetwork = null;
+  }
+
+  fitLayout(targetH);
+  refreshAll();
+  updateClock();
+  window.setInterval(tick, 1000);
+  window.setInterval(refreshMemory, 2000);
+}
+</script>
+
+</body>
+</html>
