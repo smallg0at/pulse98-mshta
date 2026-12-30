@@ -21,6 +21,8 @@ Pulse 98 是单文件 HTML Application（`.hta`）：灰银立体边框、海军
 - **`Pulse.hta`**：现代主应用，支持 Windows 7 SP1 及以上，需已安装 IE 11（Win10/11 下按 IE 11 / Trident 渲染）。
 - **`Pulse98-Win98-English.hta`**：面向 Windows 98 SE / IE 5.0 的英文兼容测试版，纯 ASCII、ES3 JScript。
 
+Win98 英文兼容版另提供可选的自解压包 **`PULSE98E.EXE`**，作为 [win98-rev4 Release](https://github.com/smallg0at/pulse98-mshta/releases/tag/win98-rev4) 的第二个附件发布：由 Windows 2000 的 IExpress 打包，内嵌 x86 WEXTRACT stub 与 rev 4 载荷，运行时通过 `wscript.exe LAUNCH.VBS` 拉起 HTA。
+
 在现代 Windows 上双击 `Pulse.hta`，或命令行启动：
 
 ```powershell
@@ -66,6 +68,8 @@ Windows 11（200% 缩放）实测：启动约 **23 MB 专用 / 82 MB 总计**；
 
 copy.sh/v86（Win98 SE `4.10.2222` / `MSIE 5.0`、640×480）已验证启动、无横向滚动、含空格路径新窗口、4/7 COM 探测和实时内存刷新；详细日志、数值与 SHA-256 见 [`CHANGELOG.md`](CHANGELOG.md)。
 
+**可选 IExpress 自解压包 `PULSE98E.EXE`**：用 Windows 2000 自带的 IExpress 生成，stub 为 x86 `WEXTRACT.EXE 5.00.2920`；包内 `PULSE98.HTA`、`MEMINFO.EXE`、`README.TXT` 与 rev 4 逐字节一致，另加启动脚本 `LAUNCH.VBS`。WEXTRACT 直接 `CreateProcess` 启动 `.CMD` 会报 `%1 is not a valid Win32 application`，因此 `AppLaunched=wscript.exe LAUNCH.VBS`：脚本用 `Wscript.ScriptFullName` 取自身所在的解压目录，再以绝对路径调用 `mshta.exe` 并等待窗口关闭。Win98 SE / IE 5.0 实测截图显示蓝条 `RAM: 28% used`、`51.6 MB / 127.5 MB`，页面正常打开；`mshta process` 仍为预期的 `N/A`。Windows 11 的 IExpress 内嵌 x64 stub，不能在 Win98 上运行；复现步骤、指令文件与脚本见 [`packaging/iexpress/`](packaging/iexpress/README.md)。
+
 ## 实现细节
 
 - **为什么是 IE 11**：`Pulse.hta` 通过 `<meta http-equiv="X-UA-Compatible" content="IE=edge">` 在 Win10/11 上启用 IE 11 文档模式（不加就会退回 IE 7 兼容模式，没人想这么干）。代码刻意停留在 ES5 / JScript 与 IE 11 CSS，契合“1999 年宿主跑在今天”的定位。
@@ -88,20 +92,26 @@ mshta-pulse/
 │   └── MEMINFO.EXE              # 4.6 KB 原生内存探针
 ├── assets/
 │   └── win98-test.png           # Win98 SE / IE 5.0 实测截图（v86 虚拟机）
+├── packaging/
+│   └── iexpress/
+│       ├── LAUNCH.VBS           # 包内启动脚本（wscript.exe → mshta.exe）
+│       ├── PULSE98E.SED         # Windows 2000 IExpress 向导指令文件
+│       ├── README.TXT           # 解压后保留的原始说明
+│       └── README.md            # VBS 启动原因、构建步骤与哈希
 ├── README.md                    # 说明文档
 ├── CHANGELOG.md                 # 更新记录、Win98 实测日志与哈希
 ├── LICENSE                      # MITNC-1.1 许可全文
 └── .gitignore                   # 忽略本地临时文件与 dist/
 ```
 
-`dist/` 为 gitignored 的本地目录，用于存放 1.44 MB FAT12 测试软盘镜像（如 `dist/Pulse98-Win98-English.img`）。仓库仅附带上述一次性 v86 虚拟机的 Win98 截图；`Pulse.hta` 默认界面会直接暴露真实主机名、用户名、DeviceID 和进程路径，因此不附带主应用截图。
+`dist/` 为 gitignored 的本地输出目录，存放待发布的 1.44 MB FAT12 测试软盘镜像（如 `dist/Pulse98-Win98-English.img`）和 IExpress 自解压包 `dist/PULSE98E.EXE`；实际下载见 [win98-rev4 Release](https://github.com/smallg0at/pulse98-mshta/releases/tag/win98-rev4)。仓库仅附带上述一次性 v86 虚拟机的 Win98 截图；`Pulse.hta` 默认界面会直接暴露真实主机名、用户名、DeviceID 和进程路径，因此不附带主应用截图。
 
 ## 限制
 
 - 仅限 Windows，依赖 `mshta.exe`、MSHTML / Trident、ActiveX 与（主应用所需的）WMI。
 - 固定 IE 11（兼容版 IE 5.0 / ES3），不使用现代浏览器特性。
 - 设备与进程信息随环境、驱动、权限变化；受保护进程路径可能为空（`—`）。
-- 无安装包、代码签名或自动更新；SmartScreen、AppLocker、WDAC 等策略可能直接拦截 `.hta`。
+- 主应用与兼容版都是绿色文件，无代码签名或自动更新；`PULSE98E.EXE` 只是可选的自解压壳，仍依赖系统 `wscript.exe`、`mshta.exe` 与 IE/MSHTML。SmartScreen、AppLocker、WDAC 等策略可能直接拦截 `.hta`、自解压 EXE 或 `wscript.exe`。
 - 属技术演示与怀旧实验，不建议用于生产环境。
 
 ## 参考与记录

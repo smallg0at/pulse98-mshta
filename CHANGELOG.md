@@ -6,6 +6,28 @@
 
 ## 2026-12-30
 
+### IExpress 自解压包 `PULSE98E.EXE`（Windows 2000 构建）
+
+#### 构建与启动
+
+- 使用 Windows 2000 自带的 IExpress 打包；产物 stub 为 x86 `WEXTRACT.EXE 5.00.2920.0000`（PE machine `0x14c`、Subsystem version 4.0），不是 Windows 11 的 x64 stub。
+- 包内载荷：`MEMINFO.EXE`、`PULSE98.HTA`（由 `Pulse98-Win98-English.hta` 改名）、`README.TXT` 与 rev 4 逐字节一致；另加 `LAUNCH.VBS`。
+- 直接让 WEXTRACT 启动 `RUN.CMD` 会报 `Error creating process <...\RUN.CMD>. Reason: %1 is not a valid Win32 application.`——WEXTRACT 直接对 `AppLaunched` 调用 `CreateProcess`，批处理不是 Win32 可执行文件。最终改为 `AppLaunched=wscript.exe LAUNCH.VBS`：VBS 用 `Wscript.ScriptFullName` 取解压目录，再通过 `WScript.Shell.Run` 以绝对路径启动 `mshta.exe "<dir>\PULSE98.HTA"`，并以 `wait=True` 保持到窗口关闭。
+- 产物作为 GitHub Release `win98-rev4` 的第二个附件发布；可审阅脚本、指令文件与重建说明位于 `packaging/iexpress/`。
+
+#### 实机验证（copy.sh/v86）
+
+- 环境：`Microsoft Windows 98 4.10.2222`、`MSIE 5.0 / MSHTML`。自解压后成功打开 `Pulse 98 - Win98 English Edition`，界面布局与直接运行 rev 4 HTA 一致。
+- 截图实测读数：蓝条 `RAM: 28% used` / `51.6 MB / 127.5 MB`；`Overview` 显示 `Physical RAM 51.6 MB used, 75.9 MB free, 127.5 MB total`、`Memory load 28%`、`Page file / swap 25.4 MB used, 37 MB free, 62.4 MB total`；`mshta process` 为 `N/A - PSAPI working-set API is not available (expected on stock Win98 SE)`。其余功能仍以 rev 4 的验证记录为准。
+
+#### 制品 SHA-256
+
+| 文件 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `dist/PULSE98E.EXE`（Release 附件，gitignored） | 77,072 | `23628ED3200A21504D00F0FF47CBC49DC1D59466FD772F80763C6F7DC4244E21` |
+| 包内 `LAUNCH.VBS`（`packaging/iexpress/LAUNCH.VBS`） | 202 | `5E112D76D95B4F68110BC3AE8EF2FD2E8D7962CA59B6B9D3B7FE3E7A96D69D77` |
+| `packaging/iexpress/PULSE98E.SED` | 1,034 | `D86A43BFEA87A9110A930EFEF753D602BDC273EED399E0FDD9B9E142DAE19DF24` |
+
 ### 文档重组
 
 - 重写 `README.md`，梳理结构并将现代主应用 `Pulse.hta` 与 Win98 兼容版 `Pulse98-Win98-English.hta` 分开说明。
