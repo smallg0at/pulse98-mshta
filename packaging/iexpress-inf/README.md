@@ -39,7 +39,9 @@ rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall
 
 **必须用 Windows 2000 或更早的 IExpress**：Windows 11 的 IExpress 内嵌 x64 WEXTRACT stub，无法在 Win98 上运行。
 
-## 粗测注意点
+## 路径引号
 
-- 直接在 Win98 软盘上可先右键 `PULSE98.INF` → `Install`，或在命令行运行 `rundll32.exe advpack.dll,LaunchINFSection A:\PULSE98.INF,DefaultInstall`；这能先隔离验证 INF 的文件复制、开始菜单和卸载，再验证 IExpress。
-- Win98 / Win2000 的 `Program Files` 带空格，若开始菜单或卸载项路径出错，优先检查 `%49000%` 展开后的引号；`PULSE98.INF` 的 `HKLM,"...","DisplayName",,"Pulse 98"` 语法与 `UpdateInis` 中的三重引号均按经典 INF 写法保留。
+- Win98 / Win2000 的 `Program Files` 带空格，最容易翻车的是 `UpdateInis` 生成的快捷方式：`setup.ini` 里裸路径会在空格处截断，报 `Windows is searching for Program`。
+- `[Pulse.AddLinks]` 的 `Pulse 98` 快捷方式目标用 6 个开头引号、7 个结尾引号，落盘后 `grpconv` 才能得到带引号的完整路径；同组的卸载快捷方式把 INF 路径用四层引号包住。
+- `[Pulse.AddReg]` 的 `UninstallString` 与 `[Pulse.Cleanup]` 的 `DelNodeRunDLL32` 路径也显式加引号，避免带空格路径被截断。
+- 若仍想避开多层引号，英文版 Win98 SE / Win2000 可用 8.3 短名 `%24%\Progra~1\Pulse98\PULSE98.HTA`（无空格），但当前 INF 保留可移植的长路径写法。

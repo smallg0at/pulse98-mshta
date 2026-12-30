@@ -46,15 +46,15 @@ PULSE98.INF
 
 [Pulse.AddReg]
 HKLM,"%UninstKey%","DisplayName",,"Pulse 98"
-HKLM,"%UninstKey%","UninstallString",,"rundll32.exe advpack.dll,LaunchINFSection %49000%\Pulse98\PULSE98.INF,DefaultUninstall"
+HKLM,"%UninstKey%","UninstallString",,"rundll32.exe advpack.dll,LaunchINFSection ""%49000%\Pulse98\PULSE98.INF"",DefaultUninstall"
 
 [Pulse.DelReg]
 HKLM,"%UninstKey%"
 
 [Pulse.AddLinks]
 setup.ini, progman.groups,, "group1=""Pulse 98"""
-setup.ini, group1,,"""Pulse 98"",""%49000%\Pulse98\PULSE98.HTA"""
-setup.ini, group1,,"""Uninstall Pulse 98"",""rundll32.exe advpack.dll,LaunchINFSection %49000%\Pulse98\PULSE98.INF,DefaultUninstall"""
+setup.ini, group1,,"""Pulse 98"",""""""%49000%\Pulse98\PULSE98.HTA"""""""
+setup.ini, group1,,"""Uninstall Pulse 98"",""rundll32.exe advpack.dll,LaunchINFSection """"%49000%\Pulse98\PULSE98.INF"""",DefaultUninstall"""
 
 [Pulse.DelLinks]
 setup.ini, progman.groups,, "group1=""Pulse 98"""
@@ -62,7 +62,7 @@ setup.ini, group1,,"""Pulse 98"""
 setup.ini, group1,,"""Uninstall Pulse 98"""
 
 [Pulse.Cleanup]
-rundll32.exe advpack.dll,DelNodeRunDLL32 %49000%\Pulse98
+rundll32.exe advpack.dll,DelNodeRunDLL32 "%49000%\Pulse98"
 
 [Pulse.BeginPrompt]
 Title="Pulse 98 Setup"
