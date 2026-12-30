@@ -1,0 +1,84 @@
+; PULSE98.INF - Classic Win9x / Win2000+ Advanced INF installer
+; Save as ANSI / ASCII with CRLF line endings
+
+[Version]
+Signature="$CHICAGO$"
+AdvancedINF=2.5
+
+[DefaultInstall]
+CustomDestination=Pulse.Dest
+CopyFiles=Pulse.Files
+AddReg=Pulse.AddReg
+UpdateInis=Pulse.AddLinks
+BeginPrompt=Pulse.BeginPrompt
+EndPrompt=Pulse.EndPrompt
+
+[DefaultUninstall]
+CustomDestination=Pulse.Dest
+BeginPrompt=Pulse.UninstPrompt
+DelFiles=Pulse.Files
+DelReg=Pulse.DelReg
+UpdateInis=Pulse.DelLinks
+RunPostSetupCommands=Pulse.Cleanup
+EndPrompt=Pulse.UninstEndPrompt
+
+[Pulse.Dest]
+49000=Pulse.ProgFilesDir,5
+
+[Pulse.ProgFilesDir]
+HKLM,"Software\Microsoft\Windows\CurrentVersion","ProgramFilesDir",,"%24%\Progra~1"
+
+[DestinationDirs]
+Pulse.Files=49000,Pulse98
+
+[SourceDisksNames]
+1="Pulse 98 Setup","",1
+
+[SourceDisksFiles]
+PULSE98.HTA=1
+MEMINFO.EXE=1
+PULSE98.INF=1
+
+[Pulse.Files]
+PULSE98.HTA
+MEMINFO.EXE
+PULSE98.INF
+
+[Pulse.AddReg]
+HKLM,"%UninstKey%","DisplayName",,"Pulse 98"
+HKLM,"%UninstKey%","UninstallString",,"rundll32.exe advpack.dll,LaunchINFSection %49000%\Pulse98\PULSE98.INF,DefaultUninstall"
+
+[Pulse.DelReg]
+HKLM,"%UninstKey%"
+
+[Pulse.AddLinks]
+setup.ini, progman.groups,, "group1=""Pulse 98"""
+setup.ini, group1,,"""Pulse 98"",""%49000%\Pulse98\PULSE98.HTA"""
+setup.ini, group1,,"""Uninstall Pulse 98"",""rundll32.exe advpack.dll,LaunchINFSection %49000%\Pulse98\PULSE98.INF,DefaultUninstall"""
+
+[Pulse.DelLinks]
+setup.ini, progman.groups,, "group1=""Pulse 98"""
+setup.ini, group1,,"""Pulse 98"""
+setup.ini, group1,,"""Uninstall Pulse 98"""
+
+[Pulse.Cleanup]
+rundll32.exe advpack.dll,DelNodeRunDLL32 %49000%\Pulse98
+
+[Pulse.BeginPrompt]
+Title="Pulse 98 Setup"
+Prompt="Install Pulse 98 to Program Files?"
+ButtonType=YESNO
+
+[Pulse.EndPrompt]
+Prompt="Pulse 98 has been installed. You can launch it from Start Menu -> Programs -> Pulse 98."
+
+[Pulse.UninstPrompt]
+Title="Uninstall Pulse 98"
+Prompt="Remove Pulse 98 from this computer?"
+ButtonType=YESNO
+
+[Pulse.UninstEndPrompt]
+Prompt="Pulse 98 has been removed."
+
+[Strings]
+UninstKey="Software\Microsoft\Windows\CurrentVersion\Uninstall\Pulse98"
