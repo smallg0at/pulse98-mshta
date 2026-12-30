@@ -21,7 +21,7 @@ Pulse 98 是单文件 HTML Application（`.hta`）：灰银立体边框、海军
 - **`Pulse.hta`**：现代主应用，支持 Windows 7 SP1 及以上，需已安装 IE 11（Win10/11 下按 IE 11 / Trident 渲染）。
 - **`Pulse98-Win98-English.hta`**：面向 Windows 98 SE / IE 5.0 的英文兼容测试版，纯 ASCII、ES3 JScript。
 
-Win98 英文兼容版另提供可选的 **IExpress + Advanced INF 自解压安装包 `PULSE98E.EXE`**，作为 [win98-rev4 Release](https://github.com/smallg0at/pulse98-mshta/releases/tag/win98-rev4) 的第二个附件发布：Windows 2000 IExpress 解压后执行 `rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall`，把程序装到 `Program Files\Pulse98`，并建立 `Programs → Pulse 98` 开始菜单组与卸载项。
+Win98 英文兼容版另提供可选的 **IExpress + Advanced INF 自解压安装包 `P98SETUP.EXE`**，作为 [win98-rev4 Release](https://github.com/smallg0at/pulse98-mshta/releases/tag/win98-rev4) 的第二个附件发布：Windows 2000 IExpress 解压后执行 `rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall`，把程序装到 32 位 `Program Files\Pulse98`（64 位 Windows 上为 `Program Files (x86)\Pulse98`），并建立 `Programs → Pulse 98` 开始菜单组与卸载项。
 
 在现代 Windows 上双击 `Pulse.hta`，或命令行启动：
 
@@ -68,7 +68,9 @@ Windows 11（200% 缩放）实测：启动约 **23 MB 专用 / 82 MB 总计**；
 
 copy.sh/v86（Win98 SE `4.10.2222` / `MSIE 5.0`、640×480）已验证启动、无横向滚动、含空格路径新窗口、4/7 COM 探测和实时内存刷新；详细日志、数值与 SHA-256 见 [`CHANGELOG.md`](CHANGELOG.md)。
 
-**可选 IExpress + Advanced INF 安装包 `PULSE98E.EXE`**：用 Windows 2000 自带 IExpress 生成，stub 为 x86 `WEXTRACT.EXE 5.00.2920`；包内 `PULSE98.HTA`、`MEMINFO.EXE`、`README.TXT` 与 rev 4 逐字节一致，另含 `PULSE98.INF`。`AppLaunched=rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall`：确认后把 `PULSE98.HTA`、`MEMINFO.EXE` 和 `PULSE98.INF` 自身复制到 `%ProgramFiles%\Pulse98`，写入 `HKLM\...\Uninstall\Pulse98` 的 `DisplayName` / `UninstallString`，并通过 `UpdateInis` 改写 `setup.ini` 的 `progman.groups` 建立 `Programs → Pulse 98` 程序组。`DefaultUninstall` 清文件、注册表、快捷方式，再用 `DelNodeRunDLL32` 删除目录。Program Files 的空格会吃掉快捷方式命令里的裸路径，因此目标路径使用 6 个开头 / 7 个结尾引号，`UninstallString` 与 `DelNodeRunDLL32` 路径也显式加引号。Win98 SE / IE 5.0 实测安装成功，开始菜单快捷方式可启动应用（截图 `RAM: 27% used` / `49.1 MB / 127.5 MB`）。Windows 11 的 IExpress 内嵌 x64 stub，不能在 Win98 上运行；复现步骤、SED、INF 与重建说明见 [`packaging/iexpress/`](packaging/iexpress/README.md)。
+**可选 IExpress + Advanced INF 安装包 `P98SETUP.EXE`**：用 Windows 2000 自带 IExpress 生成，stub 为 x86 `WEXTRACT.EXE 5.00.2920`；包内 `PULSE98.HTA`、`MEMINFO.EXE`、`README.TXT` 与 rev 4 逐字节一致，另含 `PULSE98.INF`。`AppLaunched=rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall`：确认后把 `PULSE98.HTA`、`MEMINFO.EXE` 和 `PULSE98.INF` 自身复制到 `%ProgramFiles%\Pulse98`，写入 `HKLM\...\Uninstall\Pulse98` 的 `DisplayName` / `UninstallString`，并通过 `UpdateInis` 改写 `setup.ini` 的 `progman.groups` 建立 `Programs → Pulse 98` 程序组。`DefaultUninstall` 清文件、注册表、快捷方式，再用 `DelNodeRunDLL32` 删除目录。Program Files 的空格会吃掉快捷方式命令里的裸路径，因此目标路径使用 6 个开头 / 7 个结尾引号，`UninstallString` 与 `DelNodeRunDLL32` 路径也显式加引号。Win98 SE / IE 5.0 实测安装成功，开始菜单快捷方式可启动应用（截图 `RAM: 27% used` / `49.1 MB / 127.5 MB`）。Windows 11 的 IExpress 内嵌 x64 stub，不能在 Win98 上运行；复现步骤、SED、INF 与重建说明见 [`packaging/iexpress/`](packaging/iexpress/README.md)。
+
+**现代 Windows 与文件名里的 `SETUP`**：最终包内嵌的仍是 Windows 2000 的 `WEXTRACT.EXE`，没有现代 UAC manifest。Windows 的安装程序检测只会对文件名带 `setup` / `install` / `update` 等字样的旧程序自动请求提权，因此发布附件命名为 **`P98SETUP.EXE`**（实际二进制与旧名 `PULSE98E.EXE` 完全相同，SHA-256 不变）；双击会弹 UAC，提权后可正常安装到 `C:\Program Files (x86)\Pulse98`，卸载项写入 `HKLM\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Pulse98`，开始菜单快捷方式位于当前用户的 `Programs\Pulse 98`。旧文件名 `PULSE98E.EXE` 不含安装关键字，会以普通权限运行并在写 Program Files / HKLM 时静默失败；把它重命名为 `P98SETUP.EXE` 或右键“以管理员身份运行”即可。
 
 ## 实现细节
 
@@ -104,14 +106,14 @@ mshta-pulse/
 └── .gitignore                   # 忽略本地临时文件与 dist/
 ```
 
-`dist/` 为 gitignored 的本地输出目录，存放待发布的 1.44 MB FAT12 测试软盘镜像（如 `dist/Pulse98-Win98-English.img`）和 IExpress 自解压包 `dist/PULSE98E.EXE`；实际下载见 [win98-rev4 Release](https://github.com/smallg0at/pulse98-mshta/releases/tag/win98-rev4)。仓库仅附带上述一次性 v86 虚拟机的 Win98 截图；`Pulse.hta` 默认界面会直接暴露真实主机名、用户名、DeviceID 和进程路径，因此不附带主应用截图。
+`dist/` 为 gitignored 的本地输出目录，存放待发布的 1.44 MB FAT12 测试软盘镜像（如 `dist/Pulse98-Win98-English.img`）和 IExpress 自解压包 `dist/P98SETUP.EXE`；实际下载见 [win98-rev4 Release](https://github.com/smallg0at/pulse98-mshta/releases/tag/win98-rev4)。仓库仅附带上述一次性 v86 虚拟机的 Win98 截图；`Pulse.hta` 默认界面会直接暴露真实主机名、用户名、DeviceID 和进程路径，因此不附带主应用截图。
 
 ## 限制
 
 - 仅限 Windows，依赖 `mshta.exe`、MSHTML / Trident、ActiveX 与（主应用所需的）WMI。
 - 固定 IE 11（兼容版 IE 5.0 / ES3），不使用现代浏览器特性。
 - 设备与进程信息随环境、驱动、权限变化；受保护进程路径可能为空（`—`）。
-- 主应用与兼容版都是绿色文件，无代码签名或自动更新；`PULSE98E.EXE` 是可选的 IExpress + Advanced INF 安装壳，依赖系统的 `advpack.dll`、`rundll32.exe` 与 `mshta.exe`，安装时会写入 `Program Files`、HKLM 卸载键和开始菜单程序组。SmartScreen、AppLocker、WDAC 等策略可能直接拦截 `.hta`、自解压 EXE 或其子进程。
+- 主应用与兼容版都是绿色文件，无代码签名或自动更新；`P98SETUP.EXE` 是可选的 IExpress + Advanced INF 安装壳，依赖系统的 `advpack.dll`、`rundll32.exe` 与 `mshta.exe`，安装时会写入 Program Files、HKLM 卸载键和当前用户的开始菜单程序组；在 Windows 10/11 上双击会因文件名中的 `SETUP` 触发 UAC，需要同意提权。SmartScreen、AppLocker、WDAC 等策略可能直接拦截 `.hta`、自解压 EXE 或其子进程。
 - 属技术演示与怀旧实验，不建议用于生产环境。
 
 ## 参考与记录

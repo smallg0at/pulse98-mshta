@@ -36,6 +36,7 @@ rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall
 2. 运行 IExpress Wizard，选择 **Open an existing Self Extraction Directive file**，打开更新后的 `PULSE98E.SED`（或手工按上述设置填向导）。
 3. 确认 Install Program 页为 `rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall`，且文件列表包含 `PULSE98.INF`。
 4. 生成新的 `C:\Documents and Settings\user\Desktop\PULSE98E.EXE`，再复制到软盘镜像。
+5. 发布到现代 Windows 时把产物重命名为 **`P98SETUP.EXE`**：文件名中的 `SETUP` 会让 Windows 10/11 的安装程序检测弹出 UAC；旧 WEXTRACT 没有 UAC manifest，以不含 setup/install/update 的名字运行时无法写入 `Program Files` 和 `HKLM`。改名不改变二进制或 SHA-256。`PULSE98E.SED` 的 `TargetName` 保留原构建名，以维持与已发布制品的可复现对应。
 
 **必须用 Windows 2000 或更早的 IExpress**：Windows 11 的 IExpress 内嵌 x64 WEXTRACT stub，无法在 Win98 上运行。
 

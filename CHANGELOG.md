@@ -6,7 +6,7 @@
 
 ## 2026-12-30
 
-### IExpress + Advanced INF 安装包 `PULSE98E.EXE`（Windows 2000 构建）
+### IExpress + Advanced INF 安装包 `P98SETUP.EXE`（Windows 2000 构建）
 
 #### 构建与启动
 
@@ -30,11 +30,20 @@
 - 实测截图：`Pulse 98 Setup` 的 “Install Pulse 98 to Program Files?” 提示框；运行中的 Pulse 98 蓝条显示 `RAM: 27% used` / `49.1 MB / 127.5 MB`，`Overview` 显示 `Physical RAM 49.1 MB used, 78.4 MB free, 127.5 MB total`、`Memory load 27%`，`mshta process` 仍为预期的 `N/A - PSAPI working-set API is not available (expected on stock Win98 SE)`。其余功能仍以 rev 4 的验证记录为准。
 - 复现文件：`packaging/iexpress/PULSE98.INF`、`PULSE98E.SED`、`README.TXT`、`README.md`。
 
+#### 现代 Windows 安装（Windows 11 实测）
+
+- 旧 IExpress stub 没有现代 UAC manifest。以原名 `PULSE98E.EXE` 双击时没有触发提权：可看到 `Pulse98` 许可页与 `Pulse 98 Setup` 确认框，但同意后 rundll32 以普通用户权限写入 `Program Files` / `HKLM` 被拒，进程静默退出，文件、卸载键与快捷方式均未创建。
+- Windows 安装程序检测只对文件名含 `setup` / `install` / `update` 等字样的旧程序自动请求 UAC。**只把文件重命名为 `P98SETUP.EXE`（二进制与 SHA-256 不变）**，双击即弹 UAC；同意后在同一台 Windows 11 上安装成功：
+  - 文件：`C:\Program Files (x86)\Pulse98\` 下 `MEMINFO.EXE`、`PULSE98.HTA`、`PULSE98.INF`（x86 包的 32 位 Program Files 重定向，哈希与来源一致）。
+  - 注册表：`HKLM\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Pulse98` 的 `DisplayName=Pulse 98`、`UninstallString=rundll32.exe advpack.dll,LaunchINFSection "C:\Program Files (x86)\Pulse98\PULSE98.INF",DefaultUninstall`。
+  - 开始菜单：当前用户 `Start Menu\Programs\Pulse 98\Pulse_98.lnk`（目标 `C:\Program Files (x86)\Pulse98\PULSE98.HTA`）与 `Uninstall_Pulse_98.lnk`（目标 `rundll32.exe`，参数含带引号的 INF 路径）。
+- 旧名 `PULSE98E.EXE` 在 Release 中已被 `P98SETUP.EXE` 替换；`packaging/iexpress/PULSE98E.SED` 的 `TargetName` 保留为原构建名以维持可复现哈希，发布前把产物重命名为 `P98SETUP.EXE`。
+
 #### 制品 SHA-256
 
 | 文件 | 字节数 | SHA-256 |
 | --- | ---: | --- |
-| `dist/PULSE98E.EXE`（Release 附件，gitignored） | 77,584 | `FC370E005EF0BCFD62767A7A0284809EDED7099CDF5D3C318A9B8B164998F47C` |
+| `dist/P98SETUP.EXE`（Release 附件，gitignored） | 77,584 | `FC370E005EF0BCFD62767A7A0284809EDED7099CDF5D3C318A9B8B164998F47C` |
 | `packaging/iexpress/PULSE98.INF` | 2,185 | `EC622A029D014560314AAB3B489547A352CA97C23E1BD0A3EC57EC9D221D3B13` |
 | `packaging/iexpress/PULSE98E.SED`（Win2000 向导最终保存） | 1,049 | `DC16FFF561B93E174DEF21505BDAFF8BC37107098865C0E94546EEA05AB9A238` |
 | `packaging/iexpress/README.TXT` | 2,581 | `2EEDFE711DEAD17579E69D12C10BBF460D13BF39BADF0FBA967261039F81CB1A` |
