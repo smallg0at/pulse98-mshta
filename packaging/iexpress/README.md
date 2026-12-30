@@ -1,59 +1,47 @@
-# Pulse 98 IExpress 自解压包
+# Pulse 98 IExpress + Advanced INF 安装包
 
-Win98 英文兼容版的可选 IExpress 自解压包，对应 Release 附件 `PULSE98E.EXE`（77,072 字节）。
+Win98 英文兼容版的 IExpress 自解压安装包来源。包解开后不再用 VBS 直接拉起 HTA，而是执行经典 Advanced INF 安装器：
+
+```text
+rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall
+```
 
 ## 文件
 
 | 文件 | 说明 |
 | --- | --- |
-| `LAUNCH.VBS` | 包内启动脚本，逐字节取自最终构建 |
-| `PULSE98E.SED` | Windows 2000 IExpress 向导保存的指令文件 |
-| `README.TXT` | 解压后留在临时目录中的说明文字 |
+| `PULSE98.INF` | Win9x / Win2000 Advanced INF 安装脚本（纯 ASCII、CRLF） |
+| `PULSE98E.SED` | Windows 2000 IExpress 向导保存的指令文件，已改为启动 INF |
+| `README.TXT` | 解压到临时目录中的原始说明 |
 
-`PULSE98E.SED` 里的路径来自构建机桌面（`C:\Documents and Settings\user\Desktop\`），换机器重打时改 `SourceFiles0`、`TargetName` 和 `DisplayLicense` 即可。载荷文件对应关系：
+`PULSE98E.SED` 里的路径来自构建机桌面（`C:\Documents and Settings\user\Desktop\`），换机器重打时改 `SourceFiles0`、`TargetName` 与 `DisplayLicense`。载荷文件对应关系：
 
-- `PULSE98.HTA` ← 仓库根目录 `Pulse98-Win98-English.hta`（rev 4）
+- `PULSE98.HTA` ← 仓库根目录 `Pulse98-Win98-English.hta`（rev 4，打包前改名为 `PULSE98.HTA`）
 - `MEMINFO.EXE` ← `win98-helper/MEMINFO.EXE`
+- `PULSE98.INF` ← 本目录 `PULSE98.INF`
 - `README.TXT` ← 本目录 `README.TXT`
-- `LAUNCH.VBS` ← 本目录 `LAUNCH.VBS`
 
-## 为什么用 VBS
+## 安装器做了什么
 
-包内原本尝试过 `RUN.CMD`，但 WEXTRACT 直接调用 `CreateProcess` 执行 `AppLaunched` 指向的文件；`.CMD` 是批处理脚本，不是 Win32 可执行文件，运行时报：
+- `CustomDestination=Pulse.Dest`：`49000` 指向 `HKLM\Software\Microsoft\Windows\CurrentVersion\ProgramFilesDir`，回退 `%24%\Progra~1`。
+- `CopyFiles=Pulse.Files`：把 `PULSE98.HTA`、`MEMINFO.EXE` 和 `PULSE98.INF` 自己一起复制到 `%ProgramFiles%\Pulse98`，临时目录被清掉后卸载器仍能找到 INF。
+- `AddReg=Pulse.AddReg`：写入 `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Pulse98` 的 `DisplayName` 与 `UninstallString`。
+- `UpdateInis=Pulse.AddLinks`：改写 `setup.ini` 的 `progman.groups`，在开始菜单 `Programs` 下建立 `Pulse 98` 程序组及运行、卸载两项（Win98 / Win2000 的老式程序组做法，不依赖 NT 专属的 `ProfileItems`）。
+- `BeginPrompt` / `EndPrompt`：安装前询问是否装入 Program Files，完成后提示从开始菜单启动。
+- `DefaultUninstall`：`DelFiles`、`DelReg`、`UpdateInis` 清掉文件、注册表与快捷方式，再由 `RunPostSetupCommands` 调用 `rundll32.exe advpack.dll,DelNodeRunDLL32` 删除空目录。
 
-```text
-Error creating process <C:\WINDOWS\TEMP\IXP000.TMP\RUN.CMD>. Reason: %1 is not a valid Win32 application.
-```
+## 重新打包
 
-改成 `cmd.exe /c RUN.CMD` 需要重新走向导；最终采用更直接的方案：
+1. 在 Windows 2000 虚拟机中把 `PULSE98.HTA`、`MEMINFO.EXE`、`README.TXT`、`PULSE98.INF` 放到 `C:\Documents and Settings\user\Desktop\`。
+2. 运行 IExpress Wizard，选择 **Open an existing Self Extraction Directive file**，打开更新后的 `PULSE98E.SED`（或手工按上述设置填向导）。
+3. 确认 Install Program 页为 `rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall`，且文件列表包含 `PULSE98.INF`。
+4. 生成新的 `C:\Documents and Settings\user\Desktop\PULSE98E.EXE`，再复制到软盘镜像。
 
-```ini
-AppLaunched=wscript.exe LAUNCH.VBS
-```
+**必须用 Windows 2000 或更早的 IExpress**：Windows 11 的 IExpress 内嵌 x64 WEXTRACT stub，无法在 Win98 上运行。
 
-`LAUNCH.VBS` 用 `Wscript.ScriptFullName` 找到自身所在的解压目录，再以绝对路径调用 `mshta.exe`：
+## 路径引号
 
-```vbscript
-Set fso=CreateObject("Scripting.FileSystemObject")
-Set sh = CreateObject("Wscript.Shell")
-dir = fso.GetParentFolderName(Wscript.ScriptFullName)
-sh.Run "mshta.exe """ & dir & "\PULSE98.hTA""", 1, True
-```
-
-`wscript.exe` 是合法的 Win32 主机，`Run(..., 1, True)` 等待 HTA 窗口关闭后 VBS 才退出，避免 WEXTRACT 提前清理解压目录。
-
-## 构建与兼容性
-
-- 构建工具：**Windows 2000 自带的 IExpress**。产物 stub 为 `WEXTRACT.EXE 5.00.2920`（x86，PE machine `0x14c`，Subsystem 版本 4.0）。
-- **不要用 Windows 11 的 IExpress**：它打出的包内嵌 x64 WEXTRACT stub，Win98 无法运行。
-- IExpress 向导选项：`Extract files and run an installation command`、Install Program 填 `wscript.exe LAUNCH.VBS`、reboot `Never`、输出文件名 `PULSE98E.EXE`。
-- 目标环境需有 Windows Script Host（`wscript.exe`）；Win98 实测环境可用。包内 HTA 与 `MEMINFO.EXE` 和 rev 4 软盘镜像逐字节一致。
-
-## 产物哈希
-
-| 文件 | 字节数 | SHA-256 |
-| --- | ---: | --- |
-| `PULSE98E.EXE`（Release 附件） | 77,072 | `23628ED3200A21504D00F0FF47CBC49DC1D59466FD772F80763C6F7DC4244E21` |
-| `LAUNCH.VBS` | 202 | `5E112D76D95B4F68110BC3AE8EF2FD2E8D7962CA59B6B9D3B7FE3E7A96D69D77` |
-| `PULSE98.HTA` | 35,707 | `E20533D5AE890BCC2516C53D19A9E61939C398DDFD7FDDE501A952D9A0B8919A` |
-| `MEMINFO.EXE` | 4,608 | `9E2343774F58B9B94308017D40B00728E46D93B5C553A0C6A064A5386C2E423B` |
+- Win98 / Win2000 的 `Program Files` 带空格，最容易翻车的是 `UpdateInis` 生成的快捷方式：`setup.ini` 里裸路径会在空格处截断，报 `Windows is searching for Program`。
+- `[Pulse.AddLinks]` 的 `Pulse 98` 快捷方式目标用 6 个开头引号、7 个结尾引号，落盘后 `grpconv` 才能得到带引号的完整路径；同组的卸载快捷方式把 INF 路径用四层引号包住。
+- `[Pulse.AddReg]` 的 `UninstallString` 与 `[Pulse.Cleanup]` 的 `DelNodeRunDLL32` 路径也显式加引号，避免带空格路径被截断。
+- 若仍想避开多层引号，英文版 Win98 SE / Win2000 可用 8.3 短名 `%24%\Progra~1\Pulse98\PULSE98.HTA`（无空格），但当前 INF 保留可移植的长路径写法。

@@ -6,27 +6,38 @@
 
 ## 2026-12-30
 
-### IExpress 自解压包 `PULSE98E.EXE`（Windows 2000 构建）
+### IExpress + Advanced INF 安装包 `PULSE98E.EXE`（Windows 2000 构建）
 
 #### 构建与启动
 
 - 使用 Windows 2000 自带的 IExpress 打包；产物 stub 为 x86 `WEXTRACT.EXE 5.00.2920.0000`（PE machine `0x14c`、Subsystem version 4.0），不是 Windows 11 的 x64 stub。
-- 包内载荷：`MEMINFO.EXE`、`PULSE98.HTA`（由 `Pulse98-Win98-English.hta` 改名）、`README.TXT` 与 rev 4 逐字节一致；另加 `LAUNCH.VBS`。
-- 直接让 WEXTRACT 启动 `RUN.CMD` 会报 `Error creating process <...\RUN.CMD>. Reason: %1 is not a valid Win32 application.`——WEXTRACT 直接对 `AppLaunched` 调用 `CreateProcess`，批处理不是 Win32 可执行文件。最终改为 `AppLaunched=wscript.exe LAUNCH.VBS`：VBS 用 `Wscript.ScriptFullName` 取解压目录，再通过 `WScript.Shell.Run` 以绝对路径启动 `mshta.exe "<dir>\PULSE98.HTA"`，并以 `wait=True` 保持到窗口关闭。
-- 产物作为 GitHub Release `win98-rev4` 的第二个附件发布；可审阅脚本、指令文件与重建说明位于 `packaging/iexpress/`。
+- 包内载荷：`MEMINFO.EXE`、`PULSE98.HTA`（由 `Pulse98-Win98-English.hta` 改名）、`README.TXT` 与 rev 4 逐字节一致；另含 `PULSE98.INF`（纯 ASCII、CRLF）。最终包不再包含 `LAUNCH.VBS`。
+- `PULSE98E.SED` 的启动项为 `AppLaunched=rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall`，`FILE0..FILE3` 为 `MEMINFO.EXE`、`PULSE98.HTA`、`README.TXT`、`PULSE98.INF`。
+- 更早的两条启动路线保留为历史：直接让 WEXTRACT 启动 `RUN.CMD` 会报 `%1 is not a valid Win32 application`（WEXTRACT 直接调用 `CreateProcess`，批处理不是 Win32 可执行文件）；随后曾用 `AppLaunched=wscript.exe LAUNCH.VBS` 成功启动过，对应中间构建（SHA-256 `23628ED3200A21504D00F0FF47CBC49DC1D59466FD772F80763C6F7DC4244E21`），现已由 INF 安装路线取代。
+
+#### INF 安装与卸载
+
+- `CustomDestination=Pulse.Dest` 将 `49000` 指向 `HKLM\Software\Microsoft\Windows\CurrentVersion\ProgramFilesDir`（回退 `%24%\Progra~1`）。
+- `CopyFiles=Pulse.Files` 把 `PULSE98.HTA`、`MEMINFO.EXE` 与 `PULSE98.INF` 自身一起复制到 `%ProgramFiles%\Pulse98`，避免 IExpress 删除临时目录后卸载器丢失 INF。
+- `AddReg=Pulse.AddReg` 写入 `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Pulse98` 的 `DisplayName` 与 `UninstallString`。
+- `UpdateInis=Pulse.AddLinks` 改写 `setup.ini` 的 `progman.groups`，在 `Programs → Pulse 98` 程序组下建立程序与卸载两个快捷方式；不使用 NT 专属的 `ProfileItems`。
+- **路径空格修复**：第一次安装后点击快捷方式会弹 `Windows is searching for Program.`——`%49000%` 展开为 `C:\Program Files`，`setup.ini` 里的裸路径在空格处被截断。修复后程序快捷方式目标使用 6 个开头、7 个结尾的引号；卸载快捷方式中的 INF 路径、`UninstallString` 与 `[Pulse.Cleanup]` 的 `DelNodeRunDLL32` 路径也显式加引号。
+- `DefaultUninstall` 通过 `DelFiles`、`DelReg`、`UpdateInis` 清理文件、注册表与快捷方式，再由 `RunPostSetupCommands` 调用 `rundll32.exe advpack.dll,DelNodeRunDLL32` 删除目录。
 
 #### 实机验证（copy.sh/v86）
 
-- 环境：`Microsoft Windows 98 4.10.2222`、`MSIE 5.0 / MSHTML`。自解压后成功打开 `Pulse 98 - Win98 English Edition`，界面布局与直接运行 rev 4 HTA 一致。
-- 截图实测读数：蓝条 `RAM: 28% used` / `51.6 MB / 127.5 MB`；`Overview` 显示 `Physical RAM 51.6 MB used, 75.9 MB free, 127.5 MB total`、`Memory load 28%`、`Page file / swap 25.4 MB used, 37 MB free, 62.4 MB total`；`mshta process` 为 `N/A - PSAPI working-set API is not available (expected on stock Win98 SE)`。其余功能仍以 rev 4 的验证记录为准。
+- 环境：`Microsoft Windows 98 4.10.2222`、`MSIE 5.0 / MSHTML`。修复引号后安装成功，开始菜单 `Programs → Pulse 98` 快捷方式可打开 `Pulse 98 - Win98 English Edition`。
+- 实测截图：`Pulse 98 Setup` 的 “Install Pulse 98 to Program Files?” 提示框；运行中的 Pulse 98 蓝条显示 `RAM: 27% used` / `49.1 MB / 127.5 MB`，`Overview` 显示 `Physical RAM 49.1 MB used, 78.4 MB free, 127.5 MB total`、`Memory load 27%`，`mshta process` 仍为预期的 `N/A - PSAPI working-set API is not available (expected on stock Win98 SE)`。其余功能仍以 rev 4 的验证记录为准。
+- 复现文件：`packaging/iexpress/PULSE98.INF`、`PULSE98E.SED`、`README.TXT`、`README.md`。
 
 #### 制品 SHA-256
 
 | 文件 | 字节数 | SHA-256 |
 | --- | ---: | --- |
-| `dist/PULSE98E.EXE`（Release 附件，gitignored） | 77,072 | `23628ED3200A21504D00F0FF47CBC49DC1D59466FD772F80763C6F7DC4244E21` |
-| 包内 `LAUNCH.VBS`（`packaging/iexpress/LAUNCH.VBS`） | 202 | `5E112D76D95B4F68110BC3AE8EF2FD2E8D7962CA59B6B9D3B7FE3E7A96D69D77` |
-| `packaging/iexpress/PULSE98E.SED` | 1,034 | `D86A43BFEA87A9110A930EFEF753D602BDC273EED399E0FDD9B9E142DAE19DF24` |
+| `dist/PULSE98E.EXE`（Release 附件，gitignored） | 77,584 | `FC370E005EF0BCFD62767A7A0284809EDED7099CDF5D3C318A9B8B164998F47C` |
+| `packaging/iexpress/PULSE98.INF` | 2,185 | `EC622A029D014560314AAB3B489547A352CA97C23E1BD0A3EC57EC9D221D3B13` |
+| `packaging/iexpress/PULSE98E.SED`（Win2000 向导最终保存） | 1,049 | `DC16FFF561B93E174DEF21505BDAFF8BC37107098865C0E94546EEA05AB9A238` |
+| `packaging/iexpress/README.TXT` | 2,581 | `2EEDFE711DEAD17579E69D12C10BBF460D13BF39BADF0FBA967261039F81CB1A` |
 
 ### 文档重组
 

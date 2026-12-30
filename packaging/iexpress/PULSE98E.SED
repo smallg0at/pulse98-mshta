@@ -26,14 +26,14 @@ DisplayLicense=C:\Documents and Settings\user\Desktop\README.TXT
 FinishMessage=
 TargetName=C:\Documents and Settings\user\Desktop\PULSE98E.EXE
 FriendlyName=Pulse98
-AppLaunched=wscript.exe LAUNCH.VBS
+AppLaunched=rundll32.exe advpack.dll,LaunchINFSection PULSE98.INF,DefaultInstall
 PostInstallCmd=<None>
 AdminQuietInstCmd=
 UserQuietInstCmd=
 FILE0="MEMINFO.EXE"
 FILE1="PULSE98.HTA"
 FILE2="README.TXT"
-FILE3="LAUNCH.VBS"
+FILE3="PULSE98.INF"
 [SourceFiles]
 SourceFiles0=C:\Documents and Settings\user\Desktop\
 [SourceFiles0]
